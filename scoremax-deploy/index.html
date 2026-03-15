@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ScoreMax — Harker DECA</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+<style>
+/* ══════════════════════════════════
+   TOKENS — matches extension exactly
+══════════════════════════════════ */
+:root{
+  --gold:#e0c96e;--gold2:#c9a84c;
+  --bg:#07091a;--bg2:#0a0d1e;--bg3:#080c18;
+  --sf:rgba(255,255,255,.025);--bd:rgba(255,255,255,.07);
+  --tx:#c8c0b0;--txb:#e0d8c8;--mt:#38385a;
+  --rb:rgba(200,60,60,.08);--rbd:rgba(200,60,60,.18);--rt:#cc7777;
+  --gb:rgba(60,180,100,.08);--gbd:rgba(60,180,100,.18);--gt:#44aa66;
+  --bb:rgba(80,100,255,.09);--bbd:rgba(80,100,255,.18);--bt:#7080dd;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+.page{display:none;min-height:100vh}.page.active{display:flex;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes si{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── LOGIN ── */
+#pg-login{align-items:center;justify-content:center;flex-direction:column;padding:40px 20px;position:relative;overflow:hidden}
+#pg-login::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 55% 45% at 15% 15%,rgba(224,201,110,.07),transparent 65%),
+  radial-gradient(ellipse 45% 55% at 85% 85%,rgba(80,100,255,.09),transparent 65%),
+  linear-gradient(170deg,#07091a,#080c1e 60%,#06091a)}
+.lw{position:relative;z-index:1;width:100%;max-width:390px}
+.lbrand{text-align:center;margin-bottom:26px}
+.lbrand-logo{font-family:'Fraunces',serif;font-size:30px;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
+.lbrand-sub{font-size:10px;color:var(--mt);letter-spacing:.14em;text-transform:uppercase}
+.lcard{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:30px 26px;box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04)}
+.ltabs{display:flex;background:rgba(255,255,255,.04);border-radius:9px;padding:3px;margin-bottom:22px}
+.ltab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:600;border-radius:7px;cursor:pointer;transition:all .2s;color:var(--mt);border:none;background:none;font-family:'DM Sans',sans-serif}
+.ltab.on{background:rgba(224,201,110,.1);color:var(--gold);border:1px solid rgba(224,201,110,.2)}
+.fl{font-size:10px;font-weight:700;color:var(--mt);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:5px}
+.fi{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:10px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:13px;padding:11px 13px;outline:none;transition:border .2s;margin-bottom:12px}
+.fi::placeholder{color:#252540}.fi:focus{border-color:rgba(224,201,110,.3)}
+select.fi{background:#0a0d1e}
+.bgold{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07091a;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;position:relative}
+.bgold:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(224,201,110,.3)}
+.bgold:disabled{opacity:.6;transform:none;cursor:not-allowed}
+.officer-box{background:rgba(224,201,110,.04);border:1px solid rgba(224,201,110,.12);border-radius:10px;padding:12px;margin-bottom:12px;display:none}
+.officer-box.on{display:block}
+.officer-box-lbl{font-size:10px;color:rgba(224,201,110,.4);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.err{font-size:12px;color:#ff7777;margin-bottom:11px;padding:8px 12px;background:rgba(255,80,80,.07);border-radius:8px;border:1px solid rgba(255,80,80,.12);display:none}
+.lswitch{text-align:center;font-size:12px;color:var(--mt);margin-top:12px}
+.lswitch a{color:rgba(224,201,110,.5);cursor:pointer;text-decoration:none}
+.lswitch a:hover{color:var(--gold)}
+.otoggle{font-size:11px;color:rgba(224,201,110,.3);cursor:pointer;display:inline-block;margin-bottom:10px}
+.otoggle:hover{color:rgba(224,201,110,.6)}
+.spinner{width:16px;height:16px;border:2px solid rgba(7,9,26,.3);border-top-color:#07091a;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
+
+/* ── SHELL ── */
+#pg-student,#pg-officer{flex-direction:row;min-height:100vh}
+.sb{width:210px;flex-shrink:0;background:linear-gradient(180deg,#080c1e,#060818);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb::-webkit-scrollbar{width:0}
+.sb-logo{padding:18px 16px 14px;display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-size:16px;color:var(--gold);border-bottom:1px solid var(--bd);flex-shrink:0}
+.sb-user{padding:12px 16px;border-bottom:1px solid var(--bd);flex-shrink:0}
+.sb-uname{font-size:12.5px;font-weight:600;color:var(--txb);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-urole{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(224,201,110,.45)}
+.sb-nav{flex:1;padding:8px 6px}
+.sb-sec{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1c1c38;padding:10px 10px 4px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--mt);margin-bottom:1px;border:none;background:none;font-family:'DM Sans',sans-serif;width:100%;text-align:left;transition:all .15s;position:relative}
+.sb-item:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+.sb-item.on{background:rgba(224,201,110,.07);color:var(--gold);border:1px solid rgba(224,201,110,.1)}
+.sb-ic{font-size:13px;width:16px;text-align:center;flex-shrink:0}
+.sb-dot{width:5px;height:5px;background:var(--gold);border-radius:50%;margin-left:auto;flex-shrink:0}
+.sb-cnt{margin-left:auto;font-size:9px;font-weight:700;padding:2px 5px;background:rgba(224,201,110,.1);color:var(--gold);border-radius:4px}
+.sb-bot{padding:12px 16px;border-top:1px solid var(--bd);flex-shrink:0}
+.blogout{width:100%;padding:7px;border:1px solid var(--bd);border-radius:8px;background:none;color:var(--mt);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+.blogout:hover{background:rgba(255,60,60,.07);color:#ff6b6b;border-color:rgba(255,60,60,.15)}
+.mn{flex:1;overflow-y:auto;background:var(--bg)}
+.mn::-webkit-scrollbar{width:3px}.mn::-webkit-scrollbar-thumb{background:#1a1a30;border-radius:2px}
+.mni{max-width:1080px;margin:0 auto;padding:28px 28px 60px}
+.sp{display:none}.sp.on{display:block;animation:si .3s ease}
+
+/* ── COMPONENTS ── */
+.tbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:16px}
+.tbar-g{font-family:'Fraunces',serif;font-size:23px;color:var(--txb);line-height:1.2}
+.tbar-g em{color:var(--gold);font-style:normal}
+.tbar-s{font-size:11px;color:var(--mt);margin-top:4px}
+.tbar-a{display:flex;gap:7px;flex-shrink:0;align-items:center}
+.btn{padding:7px 14px;border-radius:9px;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;border:1px solid var(--bd);background:var(--sf);color:var(--mt)}
+.btn:hover{border-color:rgba(255,255,255,.12);color:var(--tx)}
+.btn-p{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07091a;border:none;font-weight:700}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 5px 18px rgba(224,201,110,.3);color:#07091a}
+.btn-r{background:var(--rb);border:1px solid var(--rbd);color:var(--rt)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:13px;padding:18px}
+.card-g{border-color:rgba(224,201,110,.14);background:rgba(224,201,110,.025)}
+.card-b{border-color:var(--bbd);background:var(--bb)}
+.card-r{border-color:var(--rbd);background:var(--rb)}
+.stat{text-align:center;padding:4px}
+.stat-n{font-family:'Fraunces',serif;font-size:32px;color:var(--gold);line-height:1;margin-bottom:5px}
+.stat-l{font-size:10px;color:var(--mt);text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+.stat-s{font-size:11px;margin-top:3px}
+.b{font-size:9px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;padding:2px 8px;border-radius:4px;display:inline-block}
+.b-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07091a}
+.b-r{background:var(--rb);color:var(--rt);border:1px solid var(--rbd)}
+.b-gr{background:var(--gb);color:var(--gt);border:1px solid var(--gbd)}
+.b-b{background:var(--bb);color:var(--bt);border:1px solid var(--bbd)}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.sh-t{font-size:13px;font-weight:700;color:var(--txb);display:flex;align-items:center;gap:7px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1c1c38;padding:7px 11px;border-bottom:1px solid var(--bd);text-align:left}
+.tbl td{font-size:12px;color:var(--mt);padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:rgba(255,255,255,.015)}
+.pr{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.pr-l{font-size:12px;color:var(--mt);width:140px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-t{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.pr-f{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.pr-p{font-size:11px;color:var(--mt);width:30px;text-align:right;flex-shrink:0}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.fc{background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:14px;cursor:pointer;transition:all .2s;min-height:100px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.fc::after{content:'';position:absolute;top:-15px;right:-15px;width:50px;height:50px;background:radial-gradient(circle,rgba(224,201,110,.06),transparent 70%)}
+.fc:hover{border-color:rgba(224,201,110,.2);transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.fc.flip .fc-front{display:none}.fc.flip .fc-back{display:block}
+.fc-front{}.fc-back{display:none;font-size:12px;color:var(--gt);line-height:1.55}
+.fc-q{font-size:12px;color:var(--tx);line-height:1.5;font-weight:500}
+.fc-meta{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
+.fc-cl{font-size:9.5px;color:var(--mt);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.alert{background:var(--rb);border:1px solid var(--rbd);border-radius:11px;padding:13px 15px;margin-bottom:9px;display:flex;align-items:flex-start;gap:11px}
+.al-b{flex:1}
+.al-t{font-size:12.5px;color:var(--rt);line-height:1.6}
+.al-t strong{color:#dd9999}
+.al-acts{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.btn-al{padding:4px 11px;border-radius:7px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid var(--rbd);background:var(--rb);color:var(--rt);transition:all .15s}
+.btn-al:hover{background:rgba(200,60,60,.15)}
+.sr{display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--sf);border:1px solid var(--bd);border-radius:11px;margin-bottom:7px;cursor:pointer;transition:all .15s}
+.sr:hover{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.sr-av{width:32px;height:32px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg,rgba(224,201,110,.12),rgba(80,100,255,.12));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gold)}
+.sr-i{flex:1}
+.sr-n{font-size:12.5px;font-weight:600;color:var(--txb)}
+.sr-e{font-size:11px;color:var(--mt)}
+.sr-s{display:flex;gap:13px}
+.ss{text-align:center}
+.ss-n{font-size:13px;font-weight:700;color:var(--gold);line-height:1}
+.ss-l{font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+.aichat{display:flex;flex-direction:column;height:280px}
+.aiclog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.aiclog::-webkit-scrollbar{width:2px}.aiclog::-webkit-scrollbar-thumb{background:#1a1a30}
+.aim-b{align-self:flex-start;max-width:88%;background:rgba(255,255,255,.03);border:1px solid var(--bd);color:#8080a8;border-radius:3px 11px 11px 11px;padding:8px 11px;font-size:12px;line-height:1.65}
+.aim-b strong{color:#b0b0c8}
+.aim-u{align-self:flex-end;max-width:80%;background:rgba(224,201,110,.08);border:1px solid rgba(224,201,110,.15);color:#c8b870;border-radius:11px 11px 3px 11px;padding:8px 11px;font-size:12px}
+.ai-bar{display:flex;gap:7px;margin-top:9px}
+.ai-inp{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:20px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 13px;outline:none;transition:border .2s}
+.ai-inp::placeholder{color:#4a4a6a}
+.ai-inp:focus{border-color:rgba(224,201,110,.3)}
+.ai-snd{width:31px;height:31px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07091a;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .15s}
+.ai-snd:hover{transform:scale(1.08)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:9px}
+.cal-l{font-size:9.5px;color:var(--mt);text-align:center;padding:3px 0;font-weight:700;letter-spacing:.07em}
+.cal-d{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#2a2a44;cursor:pointer;transition:all .12s;border:1px solid transparent;position:relative}
+.cal-d:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+.cal-d.sess{background:rgba(224,201,110,.07);color:var(--gold);border-color:rgba(224,201,110,.14)}
+.cal-d.comp{background:var(--rb);color:var(--rt);border-color:var(--rbd)}
+.cal-d.tod{background:var(--bb);color:var(--bt);border-color:var(--bbd);font-weight:700}
+.cal-dot{width:3px;height:3px;border-radius:50%;background:var(--gold);position:absolute;bottom:3px;left:50%;transform:translateX(-50%)}
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.mov.on{display:flex;animation:fi .25s ease}
+.modal{background:#0a0d1e;border:1px solid var(--bd);border-radius:17px;padding:26px 28px;width:100%;max-width:460px;box-shadow:0 40px 80px rgba(0,0,0,.7);position:relative;max-height:90vh;overflow-y:auto}
+.modal-t{font-family:'Fraunces',serif;font-size:18px;color:var(--gold);margin-bottom:3px}
+.modal-s{font-size:12px;color:var(--mt);margin-bottom:20px}
+.modal-x{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--mt);cursor:pointer;font-size:16px}
+.modal-x:hover{color:var(--tx)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;background:var(--bb);border:1px solid var(--bbd);color:var(--bt);cursor:pointer;margin:3px;transition:all .15s}
+.chip:hover,.chip.on{background:rgba(80,100,255,.2);border-color:rgba(80,100,255,.35);color:#9090dd}
+.dv{height:1px;background:var(--bd);margin:16px 0}
+.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}
+.f12{font-size:12px}.f11{font-size:11px}
+.cm{color:var(--mt)}.cg{color:var(--gold)}.fw6{font-weight:600}.fw7{font-weight:700}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:11px;margin-bottom:7px;border:1px solid var(--bd);background:var(--sf);transition:all .15s}
+.lb-row:hover{border-color:rgba(255,255,255,.1)}
+.lb-rank{font-family:'Fraunces',serif;font-size:18px;color:var(--mt);width:28px;flex-shrink:0;text-align:center}
+.lb-rank.gold{color:var(--gold)}.lb-rank.silver{color:#aaa}.lb-rank.bronze{color:#c87533}
+.lb-pts{margin-left:auto;font-size:16px;font-weight:700;color:var(--gold);font-family:'Fraunces',serif}
+.lb-pts-lbl{font-size:9px;color:var(--mt);text-transform:uppercase;letter-spacing:.08em}
+
+/* PILL INPUT */
+.pill-inp{display:flex;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:20px;padding:0 4px 0 13px;margin-bottom:12px}
+.pill-inp input{flex:1;background:none;border:none;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:12.5px;padding:8px 0;outline:none}
+.pill-inp input::placeholder{color:#2a2a40}
+.pill-inp:focus-within{border-color:rgba(224,201,110,.3)}
+.pill-btn{padding:5px 12px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07091a;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0}
+
+/* UPLOAD ZONE */
+.upload-zone{border:1.5px dashed rgba(255,255,255,.1);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px}
+.upload-zone:hover{border-color:rgba(224,201,110,.3);background:rgba(224,201,110,.03)}
+.upload-zone-ico{font-size:28px;margin-bottom:8px;color:var(--mt)}
+.upload-zone-t{font-size:13px;color:var(--mt);margin-bottom:4px}
+.upload-zone-s{font-size:11px;color:#2a2a40}
+
+/* TEST ENTRY */
+.test-entry{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:10px}
+.test-entry-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.test-entry-name{font-size:13px;font-weight:700;color:var(--txb)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#0a0d1e;border:1px solid rgba(224,201,110,.25);border-radius:12px;padding:12px 18px;font-size:13px;color:var(--txb);box-shadow:0 8px 32px rgba(0,0,0,.5);z-index:99999;animation:toastin .3s ease;max-width:320px}
+@keyframes toastin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* COMP BANNER */
+.comp-banner{background:linear-gradient(135deg,rgba(224,201,110,.08),rgba(80,100,255,.05));border:1px solid rgba(224,201,110,.15);border-radius:14px;padding:18px 22px;margin-bottom:20px;position:relative;overflow:hidden}
+.comp-banner::before{content:'★';position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:60px;color:rgba(224,201,110,.05);pointer-events:none}
+
+/* PRACTICE QUESTIONS */
+.pq-choice{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:9px;border:1px solid var(--bd);background:var(--sf);cursor:pointer;transition:all .15s;user-select:none}
+.pq-choice:hover{border-color:rgba(224,201,110,.2);background:rgba(224,201,110,.03)}
+.pq-choice.selected{border-color:rgba(80,100,255,.35);background:rgba(80,100,255,.08)}
+.pq-choice.correct{border-color:rgba(60,180,100,.4);background:rgba(60,180,100,.08) !important;pointer-events:none}
+.pq-choice.wrong{border-color:rgba(200,60,60,.4);background:rgba(200,60,60,.08) !important;pointer-events:none}
+.pq-letter{min-width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--gold);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Fraunces',serif}
+.pq-choice.correct .pq-letter{background:rgba(60,180,100,.2);color:var(--gt)}
+.pq-choice.wrong .pq-letter{background:rgba(200,60,60,.2);color:var(--rt)}
+.pq-choice.selected .pq-letter{background:rgba(80,100,255,.2);color:var(--bt)}
+.pq-choice-text{font-size:12.5px;color:var(--tx);line-height:1.5}
+.pq-feedback{margin-top:10px;padding:10px 13px;background:rgba(255,255,255,.025);border-radius:8px;font-size:12px;line-height:1.65;border:1px solid var(--bd)}
+
+/* EXT BADGE */
+.ext-badge{background:linear-gradient(135deg,rgba(224,201,110,.1),rgba(80,100,255,.06));border:1px solid rgba(224,201,110,.18);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.ext-badge-ico{font-size:28px;flex-shrink:0}
+.ext-badge-t{font-size:13px;font-weight:600;color:var(--txb);margin-bottom:3px}
+.ext-badge-s{font-size:11px;color:var(--mt)}
+
+/* CLUSTER CHECKBOXES */
+.ccb{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:1px solid var(--bd);color:var(--mt);cursor:pointer;transition:all .15s;user-select:none}
+.ccb input{display:none}
+.ccb:has(input:checked){background:rgba(224,201,110,.1);border-color:rgba(224,201,110,.25);color:var(--gold)}
+.ccb:hover{background:rgba(255,255,255,.07);color:var(--tx)}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="pg-loading" class="page active" style="align-items:center;justify-content:center;flex-direction:column;gap:16px">
+  <div style="font-family:'Fraunces',serif;font-size:28px;color:var(--gold)">★ ScoreMax</div>
+  <div style="width:32px;height:32px;border:2px solid rgba(224,201,110,.15);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite"></div>
+</div>
+
+<!-- LOGIN -->
+<div id="pg-login" class="page">
+  <div class="lw">
+    <div class="lbrand">
+      <div class="lbrand-logo">★ ScoreMax</div>
+      <div class="lbrand-sub">Harker DECA · AI Study Platform</div>
+    </div>
+    <div class="lcard">
+      <div class="ltabs">
+        <button class="ltab on" onclick="stab('in')">Sign In</button>
+        <button class="ltab" onclick="stab('up')">Create Account</button>
+      </div>
+      <div id="lerr" class="err"></div>
+      <!-- SIGN IN -->
+      <div id="fin">
+        <label class="fl">Harker Email</label>
+        <input class="fi" id="ie" type="email" placeholder="you@students.harker.org"/>
+        <label class="fl">Password</label>
+        <input class="fi" id="ip" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')dologin()"/>
+        <span class="otoggle" id="otog" onclick="togoff()">★ Signing in as an officer?</span>
+        <div id="obox" class="officer-box">
+          <div class="officer-box-lbl">Officer Access Code</div>
+          <input class="fi" id="ic" type="password" placeholder="Enter code" style="margin-bottom:0"/>
+        </div>
+        <button class="bgold" id="btn-login" onclick="dologin()">Sign In →</button>
+        <div class="lswitch mt8"><a onclick="forgotpw()" style="font-size:11px">Forgot password?</a></div>
+      </div>
+      <!-- SIGN UP -->
+      <div id="fup" style="display:none">
+        <label class="fl">Full Name</label>
+        <input class="fi" id="un" placeholder="Your name"/>
+        <label class="fl">Harker Email</label>
+        <input class="fi" id="ue" type="email" placeholder="you@students.harker.org"/>
+        <label class="fl">Password</label>
+        <input class="fi" id="up2" type="password" placeholder="Min. 8 characters"/>
+        <button class="bgold" id="btn-signup" onclick="dosignup()">Create Account →</button>
+      </div>
+      <div class="lswitch" id="lsw">Don't have an account? <a onclick="stab('up')">Sign up</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div id="pg-student" class="page">
+  <div class="sb">
+    <div class="sb-logo">★ ScoreMax</div>
+    <div class="sb-user">
+      <div class="sb-uname" id="sbn">...</div>
+      <div class="sb-urole" id="sb-clusters">● DECA Student</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Overview</div>
+      <button class="sb-item on" onclick="sw('s','dash',this)"><span class="sb-ic">⊞</span>Dashboard</button>
+      <button class="sb-item" onclick="sw('s','prog',this)"><span class="sb-ic">▲</span>My Progress</button>
+      <button class="sb-item" onclick="sw('s','comp',this)"><span class="sb-ic">🏆</span>Competition<span class="sb-dot"></span></button>
+      <div class="sb-sec">Study</div>
+      <button class="sb-item" onclick="sw('s','tests',this)"><span class="sb-ic">✎</span>Log a Test</button>
+      <button class="sb-item" onclick="sw('s','flash',this)"><span class="sb-ic">⬡</span>Flashcards</button>
+      <button class="sb-item" onclick="sw('s','cal',this)"><span class="sb-ic">◷</span>Study Calendar<span class="sb-dot"></span></button>
+      <button class="sb-item" onclick="sw('s','role',this)"><span class="sb-ic">◈</span>Roleplay Prep</button>
+      <button class="sb-item" onclick="sw('s','ask',this)"><span class="sb-ic">★</span>Ask AI</button>
+      <button class="sb-item" onclick="sw('s','practice',this)"><span class="sb-ic">✦</span>Practice Questions</button>
+      <div class="sb-sec">Connect</div>
+      <button class="sb-item" onclick="sw('s','track',this)"><span class="sb-ic">⊟</span>Testing Tracker</button>
+      <button class="sb-item" onclick="sw('s','ext',this)"><span class="sb-ic">◉</span>Extension</button>
+    </nav>
+    <div class="sb-bot"><button class="blogout" onclick="dologout()">Sign Out</button></div>
+  </div>
+  <div class="mn"><div class="mni">
+
+    <!-- DASHBOARD -->
+    <div id="s-dash" class="sp on">
+      <div class="tbar">
+        <div><div class="tbar-g">Hi, <em id="sg">there</em> ★</div><div class="tbar-s" id="sd"></div></div>
+        <div class="tbar-a">
+          <button class="btn" onclick="sw('s','ext',document.querySelectorAll('#pg-student .sb-item')[10])">⬇ Get Extension</button>
+          <button class="btn btn-p" onclick="om('m-logtest')">+ Log Test Score</button>
+        </div>
+      </div>
+      <!-- Extension download banner if not installed -->
+      <div class="ext-badge mb16" id="ext-banner">
+        <div class="ext-badge-ico">⬛</div>
+        <div>
+          <div class="ext-badge-t">Get the ScoreMax Chrome Extension</div>
+          <div class="ext-badge-s">Screenshot any DECA question → instant AI breakdown. Works on all PDFs.</div>
+        </div>
+        <button class="btn btn-p" style="flex-shrink:0" onclick="sw('s','ext',document.querySelectorAll('#pg-student .sb-item')[10])">Download →</button>
+      </div>
+      <div class="g4 mb16">
+        <div class="card card-g stat"><div class="stat-n" id="s-avg">—</div><div class="stat-l">Overall Avg</div><div class="stat-s" id="s-avg-trend" style="color:var(--gt)"></div></div>
+        <div class="card stat"><div class="stat-n" id="s-tests-count">0</div><div class="stat-l">Tests Logged</div></div>
+        <div class="card stat"><div class="stat-n" id="s-fc-count">0</div><div class="stat-l">Flashcards</div></div>
+        <div class="card stat"><div class="stat-n" id="s-days">—</div><div class="stat-l" id="s-days-lbl">Days to SVCDC</div></div>
+      </div>
+      <div class="g2 mb16">
+        <div class="card">
+          <div class="sh"><div class="sh-t">📊 Cluster Scores</div><span class="b b-g">Your Data</span></div>
+          <div id="s-cluster-bars"><div class="f12 cm">Log test scores to see your cluster performance.</div></div>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">📋 Recent Tests</div><button class="btn" onclick="sw('s','tests',document.querySelectorAll('#pg-student .sb-item')[3])">Log →</button></div>
+          <table class="tbl"><thead><tr><th>Test</th><th>Score</th><th>Date</th></tr></thead>
+          <tbody id="s-recent-tests"><tr><td colspan="3" class="cm f12">No tests logged yet.</td></tr></tbody></table>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card card-g">
+          <div class="sh"><div class="sh-t">⚡ AI Flashcards from Tracker</div><span class="b b-g">Auto-generated</span></div>
+          <div class="fc-grid" id="s-ai-fcs"><div class="f12 cm">Connect your Testing Tracker to generate AI flashcards from your missed questions.</div></div>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">★ Ask ScoreMax AI</div></div>
+          <div class="aichat">
+            <div class="aiclog" id="cl-dash"><div class="aim-b">Hey! I'm your DECA AI tutor. Ask me anything — concepts, LAP codes, test strategy, source codes. I also have access to uploaded practice test materials!</div></div>
+            <div class="ai-bar"><input class="ai-inp" id="ci-dash" placeholder="Ask a DECA question..." onkeydown="if(event.key==='Enter')sendChat('dash')"/><button class="ai-snd" onclick="sendChat('dash')">➤</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="s-prog" class="sp">
+      <div class="tbar"><div><div class="tbar-g">My <em>Progress</em></div><div class="tbar-s">Score trends across all clusters</div></div>
+        <button class="btn btn-p" onclick="om('m-logtest')">+ Log Test</button>
+      </div>
+      <div class="g2 mb16">
+        <div class="card">
+          <div class="sh"><div class="sh-t">📈 Score History</div><span class="b b-gr" id="prog-trend-badge">—</span></div>
+          <div id="prog-history"><div class="f12 cm">Log tests to track your progress.</div></div>
+        </div>
+        <div class="card card-r">
+          <div class="sh"><div class="sh-t">🎯 Weakest Topics</div><span class="b b-r">Focus Here</span></div>
+          <div id="prog-weak"><div class="f12 cm">No data yet.</div></div>
+        </div>
+      </div>
+      <div class="card mb16">
+        <div class="sh"><div class="sh-t">📊 Cluster Breakdown</div></div>
+        <div id="prog-clusters"><div class="f12 cm">Log tests to see cluster performance.</div></div>
+      </div>
+      <div class="card">
+        <div class="sh"><div class="sh-t">❓ Missed Questions (from Tracker)</div><span class="b b-b">Connected Sheet</span></div>
+        <table class="tbl"><thead><tr><th>Test</th><th>Q#</th><th>Topic/Source</th><th>Action</th></tr></thead>
+        <tbody id="prog-missed"></tbody></table>
+      </div>
+    </div>
+
+    <!-- COMPETITION -->
+    <div id="s-comp" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Testing <em>Competition</em></div><div class="tbar-s" id="comp-dates-s"></div></div></div>
+      <div class="comp-banner mb16" id="comp-banner-s">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(224,201,110,.5);margin-bottom:4px" id="comp-status-s">Loading...</div>
+        <div style="font-family:'Fraunces',serif;font-size:20px;color:var(--txb);margin-bottom:8px" id="comp-title-s">Annual DECA Testing Competition</div>
+        <div class="f12 cm mb16" id="comp-desc-s">Compete for the top spot! Points: 100%=50pts, 90-99%=40pts, 80-89%=30pts, 70-79%=20pts, below 70%=10pts</div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn btn-p" id="comp-join-btn" onclick="joinComp()">Join Competition →</button>
+          <span class="b b-g" id="comp-joined-badge" style="display:none">✓ Entered</span>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="sh"><div class="sh-t">🏆 Leaderboard</div><span class="b b-g">Live</span></div>
+          <div id="comp-leaderboard"><div class="f12 cm">Loading...</div></div>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">My Competition Stats</div></div>
+          <div class="g2 mb12">
+            <div class="card card-g stat" style="padding:14px"><div class="stat-n" id="comp-mypts">0</div><div class="stat-l">My Points</div></div>
+            <div class="card stat" style="padding:14px"><div class="stat-n" id="comp-myrank">—</div><div class="stat-l">My Rank</div></div>
+          </div>
+          <div class="sh mt12"><div class="sh-t">Point System</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="pr"><div class="pr-l">100%</div><div class="pr-t"><div class="pr-f" style="width:100%"></div></div><div class="pr-p cg">50pts</div></div>
+            <div class="pr"><div class="pr-l">90-99%</div><div class="pr-t"><div class="pr-f" style="width:80%"></div></div><div class="pr-p cg">40pts</div></div>
+            <div class="pr"><div class="pr-l">80-89%</div><div class="pr-t"><div class="pr-f" style="width:60%"></div></div><div class="pr-p cg">30pts</div></div>
+            <div class="pr"><div class="pr-l">70-79%</div><div class="pr-t"><div class="pr-f" style="width:40%"></div></div><div class="pr-p cg">20pts</div></div>
+            <div class="pr"><div class="pr-l">Below 70%</div><div class="pr-t"><div class="pr-f" style="width:20%"></div></div><div class="pr-p cg">10pts</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOG TEST -->
+    <div id="s-tests" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Log a <em>Test</em></div><div class="tbar-s">Track every practice test you complete</div></div>
+        <a href="https://drive.google.com/drive/u/0/folders/19Bn_Ug4_wGlT4i6bEhjEchyBo9SwBug6" target="_blank" class="btn">📂 DECA Drive</a>
+      </div>
+      <div class="g2 mb16">
+        <div class="card card-g">
+          <div class="sh"><div class="sh-t">+ Log New Test</div></div>
+          <label class="fl">Test Name</label>
+          <input class="fi" id="lt-name" placeholder="e.g. MKT ICDC 2024"/>
+          <label class="fl">Cluster</label>
+          <select class="fi" id="lt-cluster">
+            <option value="">Select cluster...</option>
+            <option>Marketing</option><option>Finance</option>
+            <option>Business Administration Core</option>
+            <option>Personal Financial Literacy</option>
+            <option>Hospitality & Tourism</option><option>Entrepreneurship</option>
+          </select>
+          <label class="fl">Score (%)</label>
+          <input class="fi" id="lt-score" type="number" min="0" max="100" placeholder="e.g. 88"/>
+          <label class="fl">Questions Missed (optional)</label>
+          <input class="fi" id="lt-missed" type="number" min="0" placeholder="e.g. 12"/>
+          <label class="fl">Notes (missed topics)</label>
+          <textarea class="fi" id="lt-notes" rows="2" placeholder="e.g. Missed Q34 CM:006, Q67 EC:007..."></textarea>
+          <button class="bgold" onclick="logTest()">Log Test →</button>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">Test History</div><span class="b b-b" id="test-count-badge">0 tests</span></div>
+          <div id="test-history-list"><div class="f12 cm">No tests logged yet.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLASHCARDS -->
+    <div id="s-flash" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Flash<em>cards</em></div></div>
+        <div class="tbar-a">
+          <button class="btn" onclick="om('m-fc-share')">✉ Share Set</button>
+          <button class="btn" onclick="genAIFlashcards()">★ AI Generate</button>
+          <button class="btn btn-p" onclick="om('m-fcc')">+ Create</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="chip on" onclick="filterFCs('all',this)">All</button>
+        <button class="chip" onclick="filterFCs('Marketing',this)">Marketing</button>
+        <button class="chip" onclick="filterFCs('Finance',this)">Finance</button>
+        <button class="chip" onclick="filterFCs('Business',this)">Business Admin</button>
+        <button class="chip" onclick="filterFCs('Hospitality',this)">Hospitality</button>
+        <button class="chip" onclick="filterFCs('PFL',this)">Personal Finance</button>
+        <button class="chip" onclick="filterFCs('shared',this)">Shared With Me</button>
+      </div>
+      <div class="fc-grid" id="s-all-fcs"><div class="f12 cm">No flashcards yet. Create one or use AI Generate!</div></div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div id="s-cal" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Study <em>Calendar</em></div><div class="tbar-s">AI-scheduled — no cramming before competitions</div></div>
+        <button class="btn btn-p" onclick="om('m-sess')">+ Add Session</button>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="sh">
+            <div class="sh-t" id="cal-month-title">March 2026</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn" style="padding:5px 10px" onclick="changeMonth(-1)">‹</button>
+              <button class="btn" style="padding:5px 10px" onclick="changeMonth(1)">›</button>
+            </div>
+          </div>
+          <div class="cal" id="cal-labels"></div>
+          <div class="cal" id="cal-days"></div>
+          <div class="mt12">
+            <div class="f11 cm" style="display:flex;gap:12px;flex-wrap:wrap">
+              <span style="color:var(--gold)">■</span> Study Session &nbsp;
+              <span style="color:var(--rt)">■</span> Competition Date &nbsp;
+              <span style="color:var(--bt)">■</span> Today
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card mb12">
+            <div class="sh"><div class="sh-t">⏱ Study Timer</div><span class="b b-g" id="timer-test-name">No session</span></div>
+            <div style="font-family:'Fraunces',serif;font-size:42px;color:var(--gold);text-align:center;letter-spacing:.06em;margin:10px 0" id="tmr">00:00:00</div>
+            <div style="display:flex;gap:7px;justify-content:center;margin-bottom:12px">
+              <button class="btn btn-p" onclick="tstart()">▶ Start</button>
+              <button class="btn" onclick="tpause()">⏸ Pause</button>
+              <button class="btn" onclick="treset()">↺ Reset</button>
+            </div>
+            <select class="fi" id="timer-session-select" onchange="setTimerSession()" style="margin-bottom:0">
+              <option value="">Select a session...</option>
+            </select>
+          </div>
+          <div class="card">
+            <div class="sh"><div class="sh-t">Upcoming Sessions</div></div>
+            <div id="upcoming-sessions"><div class="f12 cm">No sessions scheduled.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROLEPLAY -->
+    <div id="s-role" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Roleplay <em>Prep</em></div><div class="tbar-s">AI coaching for every scenario</div></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="sh"><div class="sh-t">📁 Harker DECA Scenarios</div><span class="b b-b">All Events</span></div>
+          <div id="roleplay-list"><div class="f12 cm">Loading scenarios...</div></div>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">★ Roleplay AI Coach</div></div>
+          <div id="active-roleplay-title" class="f12 cm mb12">Select a scenario to start</div>
+          <div class="aichat" style="height:320px">
+            <div class="aiclog" id="cl-role"><div class="aim-b">Pick a roleplay scenario and I'll give you: key terminology to include, judge's likely follow-up questions, a winning structure, and flashcard options.</div></div>
+            <div class="ai-bar"><input class="ai-inp" id="ci-role" placeholder="Ask about this roleplay..." onkeydown="if(event.key==='Enter')sendChat('role')"/><button class="ai-snd" onclick="sendChat('role')">➤</button></div>
+          </div>
+          <button class="btn btn-p mt8" style="width:100%" onclick="makeRoleplayFlashcards()">⬡ Generate Flashcards from This Scenario</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASK AI -->
+    <div id="s-ask" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Ask <em>ScoreMax AI</em></div><div class="tbar-s">Ask about any DECA topic, practice test, or concept</div></div></div>
+      <div class="g2">
+        <div class="card" style="grid-column:1/-1">
+          <div class="aichat" style="height:500px">
+            <div class="aiclog" id="cl-ask">
+              <div class="aim-b">I'm ScoreMax AI — your DECA expert. I have access to all uploaded practice test materials and know every LAP code, source code, and DECA performance indicator.<br><br>Ask me anything: explain a concept, why an answer is correct, what a source code covers, or anything else DECA.</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
+              <button class="chip" onclick="askPreset('Explain EC:007 economic systems in full detail')">EC:007 Economic Systems</button>
+              <button class="chip" onclick="askPreset('What does CM:006 cover and what are the types of channel conflict?')">CM:006 Channel Conflict</button>
+              <button class="chip" onclick="askPreset('Explain all types of sampling methods for DECA')">Sampling Methods</button>
+              <button class="chip" onclick="askPreset('What is the 4 Ps marketing mix and how is each tested in DECA?')">4 Ps Marketing Mix</button>
+              <button class="chip" onclick="askPreset('Explain all types of financial statements and what each contains')">Financial Statements</button>
+            </div>
+            <div class="ai-bar"><input class="ai-inp" id="ci-ask" placeholder="Ask any DECA question..." onkeydown="if(event.key==='Enter')sendChat('ask')"/><button class="ai-snd" onclick="sendChat('ask')">➤</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div id="s-practice" class="sp">
+      <div class="tbar">
+        <div><div class="tbar-g">Practice <em>Questions</em></div><div class="tbar-s">AI-generated in exact DECA format — based on your uploaded test materials</div></div>
+      </div>
+      <div class="g2">
+        <div class="card card-g">
+          <div class="sh"><div class="sh-t">⚙ Generate Questions</div></div>
+          <label class="fl">Topic or Source Code</label>
+          <input class="fi" id="pq-topic" placeholder="e.g. EC:007, Channel Management, Marketing Mix..."/>
+          <label class="fl">Cluster</label>
+          <select class="fi" id="pq-cluster">
+            <option value="">Any cluster</option>
+            <option>Marketing</option><option>Finance</option>
+            <option>Business Administration Core</option>
+            <option>Personal Financial Literacy</option>
+            <option>Hospitality & Tourism</option><option>Entrepreneurship</option>
+          </select>
+          <label class="fl">Number of Questions</label>
+          <select class="fi" id="pq-count">
+            <option value="5">5 questions</option>
+            <option value="10">10 questions</option>
+            <option value="15">15 questions</option>
+            <option value="20">20 questions</option>
+          </select>
+          <label class="fl">Difficulty</label>
+          <select class="fi" id="pq-difficulty">
+            <option value="mixed">Mixed</option>
+            <option value="easy">Easy — terminology & definitions</option>
+            <option value="medium">Medium — application & scenarios</option>
+            <option value="hard">Hard — complex scenarios & traps</option>
+          </select>
+          <button class="bgold" id="pq-gen-btn" onclick="generatePracticeQuestions()">Generate Questions →</button>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">Quick Topics</div><span class="b b-b">Tap to generate</span></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button class="chip" onclick="quickGen('EC:007 Economic Systems')">EC:007 Economic Systems</button>
+            <button class="chip" onclick="quickGen('CM:006 Channel Conflict')">CM:006 Channel Conflict</button>
+            <button class="chip" onclick="quickGen('CM:007 Marketing Mix')">CM:007 Marketing Mix</button>
+            <button class="chip" onclick="quickGen('FI:077 Types of Investments')">FI:077 Investments</button>
+            <button class="chip" onclick="quickGen('CR:001 Brand Management')">CR:001 Brand</button>
+            <button class="chip" onclick="quickGen('SE:048 Selling Process')">SE:048 Selling</button>
+            <button class="chip" onclick="quickGen('NF:004 Technology in Business')">NF:004 Technology</button>
+            <button class="chip" onclick="quickGen('EI:012 Persuasion Techniques')">EI:012 Persuasion</button>
+            <button class="chip" onclick="quickGen('FI:351 Ethics in Accounting')">FI:351 Ethics</button>
+            <button class="chip" onclick="quickGen('CO:087 Data Analysis')">CO:087 Data</button>
+          </div>
+          <div class="dv"></div>
+          <div class="sh-t mb8">Your Weak Areas</div>
+          <div id="pq-weak-chips" class="f12 cm">Log tests first to see your weak areas here.</div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="pq-results" style="margin-top:16px;display:none">
+        <div class="sh">
+          <div class="sh-t" id="pq-results-title">Generated Questions</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="checkAllAnswers()">Check All Answers</button>
+            <button class="btn" onclick="resetQuiz()">↺ Reset</button>
+            <button class="btn btn-p" onclick="saveAsFlashcards()">⬡ Save as Flashcards</button>
+          </div>
+        </div>
+        <div id="pq-score-bar" style="display:none" class="card card-g mb16">
+          <div style="font-family:'Fraunces',serif;font-size:28px;color:var(--gold)" id="pq-score">—</div>
+          <div class="f12 cm mt8" id="pq-score-detail"></div>
+        </div>
+        <div id="pq-questions-list"></div>
+      </div>
+    </div>
+
+    <!-- TRACKER -->
+    <div id="s-track" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Testing <em>Tracker</em></div><div class="tbar-s">Connect your Google Sheet to sync missed questions</div></div></div>
+      <div class="card mb16">
+        <div class="sh"><div class="sh-t">Google Sheet Connection</div><span class="b" id="sheet-status-badge" style="background:var(--rb);color:var(--rt);border:1px solid var(--rbd)">Not Connected</span></div>
+        <div class="f12 cm mb12" id="sheet-url-display">No sheet connected yet.</div>
+        <div class="pill-inp">
+          <input id="sheet-url-inp" placeholder="Paste your Google Sheets URL..." type="url"/>
+          <button class="pill-btn" onclick="connectSheet()">Connect</button>
+        </div>
+        <div class="f11 cm" style="line-height:1.6">Make sure your sheet is shared as <strong style="color:var(--tx)">Anyone with the link can view</strong>. Your Testing Tracker should have columns: Test Name, Question #, Topic, Source Code.</div>
+      </div>
+      <div class="card">
+        <div class="sh"><div class="sh-t">Missed Questions from Your Tracker</div><button class="btn" onclick="syncTracker()">↻ Sync</button></div>
+        <div id="tracker-missed-list">
+          <div class="f12 cm">Connect your sheet above to see missed questions.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXTENSION -->
+    <div id="s-ext" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Chrome <em>Extension</em></div></div></div>
+      <div class="g2">
+        <div class="card card-g">
+          <div style="font-size:36px;margin-bottom:14px">★</div>
+          <div style="font-family:'Fraunces',serif;font-size:20px;color:var(--gold);margin-bottom:8px">ScoreMax Extension</div>
+          <div class="f12 cm mb16" style="line-height:1.75">Screenshot any question on a DECA practice test → instant AI breakdown of the full topic, source codes, key terms, and related concepts. Like Google Lens, but for DECA.<br><br>Works on <strong style="color:var(--tx)">any PDF in Chrome</strong> — Google Drive previews, downloaded files, everything.</div>
+          <div style="background:rgba(224,201,110,.06);border:1px solid rgba(224,201,110,.14);border-radius:10px;padding:12px 14px;margin-bottom:14px">
+            <div class="f11 fw7" style="color:rgba(224,201,110,.6);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px">How to install</div>
+            <div class="f12 cm" style="line-height:1.7">1. Download the extension folder<br>2. Go to <strong style="color:var(--tx)">chrome://extensions</strong><br>3. Enable Developer Mode (top right)<br>4. Click "Load unpacked" → select folder<br>5. Open any DECA PDF and click ★</div>
+          </div>
+          <a href="https://drive.google.com/drive/u/0/folders/19Bn_Ug4_wGlT4i6bEhjEchyBo9SwBug6" target="_blank" style="display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#07091a;font-weight:700;font-size:13px;border-radius:10px;padding:12px;font-family:'DM Sans',sans-serif;margin-bottom:10px">Open DECA Testing Drive →</a>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">How It Works</div></div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div class="sr" style="cursor:default"><div class="sr-av">1</div><div class="sr-i"><div class="sr-n">Open a DECA PDF</div><div class="sr-e">From Google Drive or your Downloads folder</div></div></div>
+            <div class="sr" style="cursor:default"><div class="sr-av">2</div><div class="sr-i"><div class="sr-n">Click the ★ button</div><div class="sr-e">Gold button in the bottom-right corner</div></div></div>
+            <div class="sr" style="cursor:default"><div class="sr-av">3</div><div class="sr-i"><div class="sr-n">Drag a box over any question</div><div class="sr-e">Like Google Lens — draw a selection</div></div></div>
+            <div class="sr" style="cursor:default"><div class="sr-av">4</div><div class="sr-i"><div class="sr-n">Get a full AI breakdown</div><div class="sr-e">Topic, terms, source codes, related concepts, chat AI</div></div></div>
+            <div class="sr" style="cursor:default"><div class="sr-av">5</div><div class="sr-i"><div class="sr-n">Come back here</div><div class="sr-e">Extension links back to your dashboard</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div></div>
+</div>
+
+<!-- OFFICER DASHBOARD -->
+<div id="pg-officer" class="page">
+  <div class="sb">
+    <div class="sb-logo">★ ScoreMax</div>
+    <div class="sb-user">
+      <div class="sb-uname" id="obn">Officer</div>
+      <div class="sb-urole" style="color:rgba(224,201,110,.7)">★ DECA Officer</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-sec">Command</div>
+      <button class="sb-item on" onclick="sw('o','ov',this)"><span class="sb-ic">⊞</span>Overview</button>
+      <button class="sb-item" onclick="sw('o','stus',this)"><span class="sb-ic">◎</span>All Students<span class="sb-cnt" id="osc">0</span></button>
+      <button class="sb-item" onclick="sw('o','alerts',this)"><span class="sb-ic">⚠</span>AI Alerts<span class="sb-dot"></span></button>
+      <button class="sb-item" onclick="sw('o','comp-ctrl',this)"><span class="sb-ic">🏆</span>Competition</button>
+      <div class="sb-sec">Content</div>
+      <button class="sb-item" onclick="sw('o','ofc',this)"><span class="sb-ic">⬡</span>Flashcards</button>
+      <button class="sb-item" onclick="sw('o','guides',this)"><span class="sb-ic">✎</span>Study Guides</button>
+      <button class="sb-item" onclick="sw('o','kb',this)"><span class="sb-ic">⊟</span>Knowledge Base</button>
+      <button class="sb-item" onclick="sw('o','bc',this)"><span class="sb-ic">◈</span>Broadcast</button>
+      <div class="sb-sec">Analytics</div>
+      <button class="sb-item" onclick="sw('o','anl',this)"><span class="sb-ic">▲</span>Team Analytics</button>
+      <button class="sb-item" onclick="sw('o','trk',this)"><span class="sb-ic">⊞</span>All Trackers</button>
+    </nav>
+    <div class="sb-bot"><button class="blogout" onclick="dologout()">Sign Out</button></div>
+  </div>
+  <div class="mn"><div class="mni">
+
+    <!-- OVERVIEW -->
+    <div id="o-ov" class="sp on">
+      <div class="tbar">
+        <div><div class="tbar-g">Hi, <em id="og">Officer</em> ★</div><div class="tbar-s" id="od"></div></div>
+        <div class="tbar-a">
+          <button class="btn" onclick="runAIAnalysis()">★ Run AI Analysis</button>
+          <button class="btn btn-p" onclick="om('m-bc')">📢 Broadcast</button>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(224,201,110,.07),rgba(80,100,255,.04));border:1px solid rgba(224,201,110,.14);border-radius:13px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(224,201,110,.45);margin-bottom:2px">Officer Dashboard</div>
+          <div class="f12" style="color:var(--tx)">Full command center · All student data · Real-time alerts</div>
+        </div>
+        <span class="b b-g">★ Officer Access</span>
+      </div>
+      <div class="g4 mb16">
+        <div class="card card-g stat"><div class="stat-n" id="o-total">0</div><div class="stat-l">Students</div></div>
+        <div class="card stat"><div class="stat-n" id="o-avg">—</div><div class="stat-l">Team Avg</div><div class="stat-s cm">across all clusters</div></div>
+        <div class="card stat"><div class="stat-n" id="o-alerts-count" style="color:var(--rt)">0</div><div class="stat-l">AI Alerts</div></div>
+        <div class="card stat"><div class="stat-n" id="o-comp-entered">0</div><div class="stat-l">In Competition</div></div>
+      </div>
+      <div class="g2 mb16">
+        <div class="card"><div class="sh"><div class="sh-t">⚠ Latest AI Alerts</div><button class="btn" onclick="sw('o','alerts',document.querySelectorAll('#pg-officer .sb-item')[2])">All →</button></div><div id="o-alerts-preview"><div class="f12 cm">Run AI Analysis to detect commonly missed questions.</div></div></div>
+        <div class="card"><div class="sh"><div class="sh-t">📊 Team Cluster Avg</div></div><div id="o-cluster-bars"><div class="f12 cm">No test data yet.</div></div></div>
+      </div>
+      <div class="card">
+        <div class="sh"><div class="sh-t">👥 Student Roster</div><button class="btn" onclick="sw('o','stus',document.querySelectorAll('#pg-officer .sb-item')[1])">All →</button></div>
+        <div id="o-students-preview"><div class="f12 cm">No students yet.</div></div>
+      </div>
+    </div>
+
+    <!-- ALL STUDENTS -->
+    <div id="o-stus" class="sp">
+      <div class="tbar"><div><div class="tbar-g">All <em>Students</em></div><div class="tbar-s" id="o-stus-count">0 registered</div></div></div>
+      <div class="card mb12">
+        <input class="ai-inp" style="width:100%;border-radius:10px" placeholder="Search by name or email..." oninput="searchStudents(this.value)" id="stu-search"/>
+      </div>
+      <div id="all-students-list"><div class="f12 cm">No students registered yet.</div></div>
+    </div>
+
+    <!-- AI ALERTS -->
+    <div id="o-alerts" class="sp">
+      <div class="tbar">
+        <div><div class="tbar-g">AI <em>Alerts</em></div><div class="tbar-s">Questions missed by 2+ students on the same test</div></div>
+        <button class="btn btn-p" onclick="runAIAnalysis()">★ Re-run Analysis</button>
+      </div>
+      <div id="all-alerts"><div class="f12 cm">Run AI Analysis to detect patterns in student testing data.</div></div>
+    </div>
+
+    <!-- COMPETITION CONTROL -->
+    <div id="o-comp-ctrl" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Competition <em>Control</em></div><div class="tbar-s">Full control over the testing competition</div></div>
+        <button class="btn btn-p" onclick="saveCompSettings()">Save Changes</button>
+      </div>
+      <div class="g2 mb16">
+        <div class="card card-g">
+          <div class="sh"><div class="sh-t">⚙ Competition Settings</div></div>
+          <label class="fl">Competition Title</label>
+          <input class="fi" id="comp-title-inp" placeholder="Annual DECA Testing Competition"/>
+          <label class="fl">Description</label>
+          <textarea class="fi" id="comp-desc-inp" rows="2" placeholder="Description shown to students..."></textarea>
+          <label class="fl">Start Date</label>
+          <input class="fi" id="comp-start-inp" type="date"/>
+          <label class="fl">End Date</label>
+          <input class="fi" id="comp-end-inp" type="date"/>
+          <label class="fl">Status</label>
+          <select class="fi" id="comp-status-inp">
+            <option value="upcoming">Upcoming</option>
+            <option value="active">Active — Open for Entries</option>
+            <option value="closed">Closed</option>
+          </select>
+          <button class="bgold" onclick="saveCompSettings()">Save Competition Settings →</button>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">🏆 Live Leaderboard</div><span class="b b-g">Real-time</span></div>
+          <div id="o-comp-leaderboard"><div class="f12 cm">No competition data yet.</div></div>
+          <div class="mt12">
+            <div class="sh"><div class="sh-t">Entered Students</div><span class="b b-b" id="o-comp-count">0</span></div>
+            <div id="o-comp-entrants"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sh"><div class="sh-t">Post Competition Update</div></div>
+        <textarea class="fi" id="comp-update-inp" rows="3" placeholder="Post an update visible to all competition participants..."></textarea>
+        <button class="btn btn-p" onclick="postCompUpdate()">Post Update</button>
+        <div id="comp-updates-list" class="mt12"></div>
+      </div>
+    </div>
+
+    <!-- OFFICER FLASHCARDS -->
+    <div id="o-ofc" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Flash<em>cards</em></div><div class="tbar-s">Create sets and broadcast to all students</div></div>
+        <div class="tbar-a">
+          <button class="btn" onclick="genAIFlashcardsOfficer()">★ AI Generate from Alerts</button>
+          <button class="btn btn-p" onclick="om('m-fcc')">+ Create Set</button>
+        </div>
+      </div>
+      <div class="fc-grid" id="o-fcs-grid"><div class="f12 cm">No flashcard sets yet.</div></div>
+    </div>
+
+    <!-- STUDY GUIDES -->
+    <div id="o-guides" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Study <em>Guides</em></div></div>
+        <button class="btn btn-p" onclick="om('m-guide')">+ Post Guide</button>
+      </div>
+      <div id="guides-list"><div class="f12 cm">No guides posted yet.</div></div>
+    </div>
+
+    <!-- KNOWLEDGE BASE -->
+    <div id="o-kb" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Knowledge <em>Base</em></div><div class="tbar-s">Upload practice tests and materials for the AI</div></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="sh"><div class="sh-t">Upload Practice Test Content</div></div>
+          <div class="f12 cm mb12" style="line-height:1.7">Paste the content of DECA practice tests here. The AI will use this when students ask questions about specific tests, answer explanations, or source codes.</div>
+          <label class="fl">Content Title</label>
+          <input class="fi" id="kb-title" placeholder="e.g. MKT ICDC 2024 Answer Key"/>
+          <label class="fl">Cluster</label>
+          <select class="fi" id="kb-cluster">
+            <option>Marketing</option><option>Finance</option>
+            <option>Business Administration Core</option>
+            <option>Personal Financial Literacy</option>
+            <option>Hospitality & Tourism</option><option>Entrepreneurship</option>
+          </select>
+          <label class="fl">Content (paste full text)</label>
+          <textarea class="fi" id="kb-content" rows="8" placeholder="Paste the full test content, answer explanations, or study material here..."></textarea>
+          <button class="bgold" onclick="uploadKB()">Upload to AI Knowledge Base →</button>
+        </div>
+        <div class="card">
+          <div class="sh"><div class="sh-t">Uploaded Materials</div><span class="b b-g" id="kb-count">0 items</span></div>
+          <div id="kb-list"><div class="f12 cm">No materials uploaded yet.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div id="o-bc" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Broad<em>cast</em></div></div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="sh"><div class="sh-t">📢 Send to All Students</div></div>
+          <label class="fl">Title</label><input class="fi" id="bct" placeholder="e.g. New flashcard set posted!"/>
+          <label class="fl">Message</label><textarea class="fi" id="bcb" rows="4" placeholder="Write your message..." style="resize:vertical"></textarea>
+          <label class="fl">Link (optional)</label><input class="fi" id="bcl" placeholder="NotebookLM, Google Doc, Drive link..."/>
+          <button class="bgold" onclick="dobc()">Send to All Students →</button>
+        </div>
+        <div class="card"><div class="sh"><div class="sh-t">Past Broadcasts</div></div><div id="bc-history"><div class="f12 cm">No broadcasts yet.</div></div></div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div id="o-anl" class="sp">
+      <div class="tbar"><div><div class="tbar-g">Team <em>Analytics</em></div></div></div>
+      <div class="g2 mb16">
+        <div class="card"><div class="sh"><div class="sh-t">📊 Score Distribution</div></div><div id="o-score-dist"><div class="f12 cm">No data yet.</div></div></div>
+        <div class="card card-r"><div class="sh"><div class="sh-t">🎯 Team Weak Areas</div><span class="b b-r">Needs Attention</span></div><div id="o-weak-areas"><div class="f12 cm">Run AI Analysis first.</div></div></div>
+      </div>
+      <div class="card">
+        <div class="sh"><div class="sh-t">Individual Progress</div></div>
+        <table class="tbl"><thead><tr><th>Student</th><th>Cluster</th><th>Tests</th><th>Avg Score</th><th>Trend</th><th>Comp Points</th></tr></thead>
+        <tbody id="o-individual"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ALL TRACKERS -->
+    <div id="o-trk" class="sp">
+      <div class="tbar"><div><div class="tbar-g">All <em>Trackers</em></div><div class="tbar-s">Every student's Testing Tracker in one place</div></div></div>
+      <div id="all-trackers-list"><div class="f12 cm">No trackers connected yet.</div></div>
+    </div>
+
+  </div></div>
+</div>
+
+<!-- MODALS -->
+<div id="m-logtest" class="mov"><div class="modal">
+  <button class="modal-x" onclick="cm('m-logtest')">✕</button>
+  <div class="modal-t">Log Test Score</div>
+  <div class="modal-s">Record a practice test you completed</div>
+  <label class="fl">Test Name</label><input class="fi" id="mlt-name" placeholder="e.g. MKT ICDC 2024"/>
+  <label class="fl">Cluster</label>
+  <select class="fi" id="mlt-cluster">
+    <option value="">Select cluster...</option>
+    <option>Marketing</option><option>Finance</option>
+    <option>Business Administration Core</option><option>Personal Financial Literacy</option>
+    <option>Hospitality & Tourism</option><option>Entrepreneurship</option>
+  </select>
+  <label class="fl">Score (%)</label><input class="fi" id="mlt-score" type="number" min="0" max="100" placeholder="88"/>
+  <label class="fl">Questions Missed</label><input class="fi" id="mlt-missed" type="number" min="0" placeholder="0"/>
+  <label class="fl">Notes (optional)</label><textarea class="fi" id="mlt-notes" rows="2" placeholder="Missed topics, source codes..."></textarea>
+  <button class="bgold" onclick="logTestModal()">Log Test →</button>
+</div></div>
+
+<div id="m-fcc" class="mov"><div class="modal">
+  <button class="modal-x" onclick="cm('m-fcc')">✕</button>
+  <div class="modal-t">Create Flashcard</div>
+  <div class="modal-s">Add to your deck or broadcast to all students</div>
+  <label class="fl">Question / Front</label><input class="fi" id="fcq" placeholder="e.g. What are the 3 types of channel conflict?"/>
+  <label class="fl">Answer / Back</label><textarea class="fi" id="fca" rows="3" placeholder="Answer..."></textarea>
+  <label class="fl">Cluster</label>
+  <select class="fi" id="fccl"><option>Marketing</option><option>Finance</option><option>Business Administration Core</option><option>Personal Financial Literacy</option><option>Hospitality & Tourism</option></select>
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <button class="bgold" style="flex:1" onclick="cfc(false)">Save to My Deck</button>
+    <button class="bgold" style="flex:1;background:linear-gradient(135deg,var(--bt),#5566cc);color:#fff" onclick="cfc(true)">Broadcast to All</button>
+  </div>
+</div></div>
+
+<div id="m-fc-share" class="mov"><div class="modal">
+  <button class="modal-x" onclick="cm('m-fc-share')">✕</button>
+  <div class="modal-t">Share Flashcard Set</div>
+  <div class="modal-s">Send to a friend by email</div>
+  <label class="fl">Recipient's Harker Email</label><input class="fi" id="fse" placeholder="friend@students.harker.org"/>
+  <label class="fl">Set Name</label><input class="fi" id="fsn" placeholder="e.g. Channel Management Key Terms"/>
+  <button class="bgold" onclick="shareFC()">Send →</button>
+</div></div>
+
+<div id="m-sess" class="mov"><div class="modal">
+  <button class="modal-x" onclick="cm('m-sess')">✕</button>
+  <div class="modal-t">Add Study Session</div>
+  <div class="modal-s">AI schedules around competition deadlines</div>
+  <label class="fl">Test to Study</label><input class="fi" id="ses-test" placeholder="e.g. MKT ICDC 2024"/>
+  <label class="fl">Date</label><input class="fi" id="ses-date" type="date"/>
+  <div style="display:flex;gap:8px">
+    <div style="flex:1"><label class="fl">Start Time</label><input class="fi" id="ses-start" type="time" style="margin-bottom:0"/></div>
+    <div style="flex:1"><label class="fl">End Time</label><input class="fi" id="ses-end" type="time" style="margin-bottom:0"/></div>
+  </div>
+  <div style="height:12px"></div>
+  <button class="bgold" onclick="addSession()">Add to Calendar →</button>
+</div></div>
+
+<div id="m-guide" class="mov"><div class="modal">
+  <button class="modal-x" onclick="cm('m-guide')">✕</button>
+  <div class="modal-t">Post Study Guide</div>
+  <label class="fl">Title</label><input class="fi" id="gt" placeholder="e.g. Economic Systems Deep Dive"/>
+  <label class="fl">Link (NotebookLM, Drive, etc.)</label><input class="fi" id="gl" placeholder="https://..."/>
+  <label class="fl">Description</label><textarea class="fi" id="gd" rows="2" placeholder="What does this cover?"></textarea>
+  <label class="fl">Cluster</label>
+  <select class="fi" id="gcl"><option>Marketing</option><option>Finance</option><option>Business Administration Core</option><option>Personal Financial Literacy</option><option>Hospitality & Tourism</option></select>
+  <button class="bgold" onclick="postGuide()">Post Guide →</button>
+</div></div>
+
+<div id="m-bc" class="mov"><div class="modal">
+  <button class="modal-x" onclick="cm('m-bc')">✕</button>
+  <div class="modal-t">Broadcast to All Students</div>
+  <label class="fl">Subject</label><input class="fi" id="mbct" placeholder="e.g. New flashcards posted!"/>
+  <label class="fl">Message</label><textarea class="fi" id="mbcb" rows="4" placeholder="Write your message..."></textarea>
+  <button class="bgold" onclick="dobc2()">Broadcast to All →</button>
+</div></div>
+
+<div id="m-student-detail" class="mov"><div class="modal" style="max-width:560px">
+  <button class="modal-x" onclick="cm('m-student-detail')">✕</button>
+  <div class="modal-t" id="sd-name">Student</div>
+  <div class="modal-s" id="sd-email"></div>
+  <div id="sd-content"></div>
+</div></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  ⚠️  CONFIGURE THESE BEFORE DEPLOYING
+// ══════════════════════════════════════════════
+const CONFIG = {
+  firebase: {
+    apiKey: "AIzaSyDQXFwPi0RKP8OgdaZFvTFcDsdLhvrL758",
+    authDomain: "deca-testing-ai---scoremax.firebaseapp.com",
+    projectId: "deca-testing-ai---scoremax",
+    storageBucket: "deca-testing-ai---scoremax.firebasestorage.app",
+    messagingSenderId: "281005608899",
+    appId: "1:281005608899:web:c19b8d0e05eab76336f776"
+  },
+  emailjs: {
+    publicKey: "PASTE_EMAILJS_PUBLIC_KEY",
+    serviceId: "PASTE_EMAILJS_SERVICE_ID",
+    templateId: "template_m5cfuhl"
+    alertTemplateId: "template_m5cfuhl"
+  },
+  anthropicKey: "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",
+  officerCode: "Officer2026",
+  officerEmail: "29nisap@students.harker.org",
+  notifyEmail: "29nisap@students.harker.org"
+};
+
+// ══════════════════════════════════════════════
+//  FIREBASE INIT
+// ══════════════════════════════════════════════
+let app, auth, db;
+try {
+  app = firebase.initializeApp(CONFIG.firebase);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  emailjs.init(CONFIG.emailjs.publicKey);
+} catch(e) {
+  console.warn('Firebase not configured yet:', e.message);
+}
+
+let CU = null; // current user profile
+let CU_TESTS = []; // cached test history
+let CU_FCS = []; // cached flashcards
+let CU_SESSIONS = []; // calendar sessions
+let KB_CONTEXT = ''; // knowledge base context for AI
+let currentCalYear = 2026, currentCalMonth = 2; // March 2026 (0-indexed)
+let activeRoleplay = '';
+let timerSecs = 0, timerInterval = null, timerRunning = false;
+const OFFICER_EMAIL = CONFIG.officerEmail;
+
+// ── AUTH STATE ──
+if (auth) {
+  auth.onAuthStateChanged(async (firebaseUser) => {
+    if (firebaseUser) {
+      try {
+        const doc = await db.collection('users').doc(firebaseUser.uid).get();
+        if (doc.exists) {
+          CU = { uid: firebaseUser.uid, ...doc.data() };
+          await loadUserData();
+          loadApp();
+        } else {
+          pg('login');
+        }
+      } catch(e) {
+        pg('login');
+      }
+    } else {
+      pg('login');
+    }
+  });
+} else {
+  pg('login');
+}
+
+// ── LOGIN ──
+function stab(t) {
+  document.querySelectorAll('.ltab').forEach((b,i) => b.classList.toggle('on', (t==='in'&&i===0)||(t==='up'&&i===1)));
+  document.getElementById('fin').style.display = t==='in'?'block':'none';
+  document.getElementById('fup').style.display = t==='up'?'block':'none';
+  document.getElementById('lsw').innerHTML = t==='in'
+    ? 'Don\'t have an account? <a onclick="stab(\'up\')">Sign up</a>'
+    : 'Already have an account? <a onclick="stab(\'in\')">Sign in</a>';
+  serr('');
+}
+function togoff() { document.getElementById('obox').classList.toggle('on'); }
+function serr(m) { const e=document.getElementById('lerr'); e.textContent=m; e.style.display=m?'block':'none'; }
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading ? '<span class="spinner"></span>Loading...' : btn.dataset.label || btn.innerHTML;
+}
+
+async function dologin() {
+  const email = document.getElementById('ie').value.trim();
+  const pass = document.getElementById('ip').value;
+  const code = document.getElementById('ic').value.trim();
+  if (!email || !pass) return serr('Please fill in all fields.');
+  if (!email.includes('harker.org')) return serr('Please use your Harker school email.');
+  const isOfficerAttempt = document.getElementById('obox').classList.contains('on');
+  if (isOfficerAttempt && code && code !== CONFIG.officerCode) return serr('Invalid officer access code.');
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Signing in...';
+  try {
+    if (!auth) throw new Error('Firebase not configured. See SETUP.md');
+    await auth.signInWithEmailAndPassword(email, pass);
+    if (isOfficerAttempt && code === CONFIG.officerCode) {
+      await db.collection('users').doc(auth.currentUser.uid).update({ isOfficer: true });
+    }
+  } catch(e) {
+    btn.disabled=false; btn.innerHTML='Sign In →';
+    serr(e.code==='auth/wrong-password'||e.code==='auth/user-not-found' ? 'Incorrect email or password.' : e.message);
+  }
+}
+
+async function dosignup() {
+  const name = document.getElementById('un').value.trim();
+  const email = document.getElementById('ue').value.trim();
+  const pass = document.getElementById('up2').value;
+  // Read multiple clusters from checkboxes
+  if (!name||!email||!pass) return serr('Please fill in all fields.');
+  if (!email.includes('harker.org')) return serr('Please use your Harker school email (@students.harker.org).');
+  if (pass.length<8) return serr('Password must be at least 8 characters.');
+  const btn = document.getElementById('btn-signup');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span>Creating account...';
+  try {
+    if (!auth) throw new Error('Firebase not configured. See SETUP.md');
+    const cred = await auth.createUserWithEmailAndPassword(email, pass);
+    const isOff = email.toLowerCase() === OFFICER_EMAIL.toLowerCase();
+    const userDoc = {
+      name, email,
+      clusters: [],            // populated from Testing Tracker sheet
+      cluster: '',             // populated from Testing Tracker sheet
+      isOfficer: isOff,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      compPoints: 0, compEntered: false,
+      sheetUrl: '', avgScore: 0, testsCount: 0,
+      clusterAvgs: {}          // will be populated from sheet data
+    };
+    await db.collection('users').doc(cred.user.uid).set(userDoc);
+    try {
+      emailjs.send(CONFIG.emailjs.serviceId, CONFIG.emailjs.templateId, {
+        user_name: name, user_email: email,
+        cluster: 'From Testing Tracker',
+        to_email: CONFIG.notifyEmail
+      });
+    } catch(e2) { console.warn('Email notification failed:', e2); }
+    toast(`Welcome to ScoreMax, ${name}! 🎉`);
+  } catch(e) {
+    btn.disabled=false; btn.innerHTML='Create Account →';
+    serr(e.code==='auth/email-already-in-use' ? 'This email is already registered. Sign in instead.' : e.message);
+  }
+}
+
+async function forgotpw() {
+  const email = document.getElementById('ie').value.trim();
+  if (!email) return serr('Enter your email first.');
+  try { await auth.sendPasswordResetEmail(email); serr(''); toast('Password reset email sent!'); }
+  catch(e) { serr(e.message); }
+}
+
+async function dologout() {
+  if (auth) await auth.signOut();
+  CU = null; CU_TESTS = []; CU_FCS = []; CU_SESSIONS = [];
+  pg('login');
+}
+
+// ── LOAD USER DATA ──
+async function loadUserData() {
+  if (!CU || !db) return;
+  try {
+    // Tests
+    const testsSnap = await db.collection('users').doc(CU.uid).collection('tests').orderBy('date','desc').limit(50).get();
+    CU_TESTS = testsSnap.docs.map(d => ({id:d.id,...d.data()}));
+    // Flashcards
+    const fcsSnap = await db.collection('flashcards').where('uid','==',CU.uid).get();
+    const sharedSnap = await db.collection('flashcards').where('sharedWith','array-contains',CU.email).get();
+    const broadcastSnap = await db.collection('flashcards').where('broadcast','==',true).get();
+    CU_FCS = [...fcsSnap.docs.map(d=>({id:d.id,...d.data()})), ...sharedSnap.docs.map(d=>({id:d.id,...d.data(),isShared:true})), ...broadcastSnap.docs.map(d=>({id:d.id,...d.data(),isBroadcast:true}))];
+    // Sessions
+    const sessSnap = await db.collection('users').doc(CU.uid).collection('sessions').orderBy('date').get();
+    CU_SESSIONS = sessSnap.docs.map(d=>({id:d.id,...d.data()}));
+    // KB
+    const kbSnap = await db.collection('knowledge_base').get();
+    KB_CONTEXT = kbSnap.docs.map(d=>`[${d.data().title}]\n${d.data().content}`).join('\n\n---\n\n').slice(0,8000);
+  } catch(e) { console.warn('loadUserData error:', e); }
+}
+
+// ── LOAD APP ──
+function loadApp() {
+  if (!CU) return;
+  if (CU.isOfficer) {
+    document.getElementById('obn').textContent = CU.name;
+    document.getElementById('og').textContent = CU.name.split(' ')[0];
+    document.getElementById('od').textContent = fmtDate(new Date());
+    loadOfficerDashboard();
+    pg('officer');
+  } else {
+    document.getElementById('sbn').textContent = CU.name;
+    document.getElementById('sg').textContent = CU.name.split(' ')[0];
+    document.getElementById('sd').textContent = fmtDate(new Date());
+  if (CU.clusters?.length) {
+    document.getElementById('sb-clusters').textContent = CU.clusters.join(' · ');
+  }
+  // Auto-sync tracker if connected
+  if (CU.sheetUrl && CU.clusterAvgs) {
+    const barData = Object.entries(CU.clusterAvgs).map(([n,p])=>({n,p}));
+    renderClusterBars('s-cluster-bars', barData);
+  }
+    loadStudentDashboard();
+    pg('student');
+  }
+}
+
+function loadStudentDashboard() {
+  renderStats();
+  // Prefer sheet-based cluster avgs if available
+  const sheetBars = CU.clusterAvgs && Object.keys(CU.clusterAvgs).length
+    ? Object.entries(CU.clusterAvgs).map(([n,p])=>({n,p}))
+    : getClusterAvgs(CU_TESTS);
+  renderClusterBars('s-cluster-bars', sheetBars);
+  renderRecentTests();
+  renderAllFlashcards();
+  renderCalendar();
+  renderUpcomingSessions();
+  renderTestHistory();
+  renderProgress();
+  renderRoleplays();
+  if (CU.sheetUrl) {
+    document.getElementById('sheet-url-display').textContent = CU.sheetUrl;
+    document.getElementById('sheet-status-badge').textContent = 'Connected';
+    document.getElementById('sheet-status-badge').className = 'b b-gr';
+  }
+  loadCompetition();
+}
+
+// ══════════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════════
+function renderStats() {
+  const avg = CU_TESTS.length ? Math.round(CU_TESTS.reduce((s,t)=>s+(t.score||0),0)/CU_TESTS.length) : 0;
+  document.getElementById('s-avg').textContent = avg ? avg+'%' : '—';
+  document.getElementById('s-tests-count').textContent = CU_TESTS.length;
+  document.getElementById('s-fc-count').textContent = CU_FCS.filter(f=>f.uid===CU.uid).length;
+  // Days to competition
+  loadCompDates();
+}
+
+async function loadCompDates() {
+  try {
+    const doc = await db.collection('settings').doc('competition').get();
+    if (doc.exists) {
+      const d = doc.data();
+      const end = d.endDate?.toDate ? d.endDate.toDate() : new Date(d.endDate);
+      const days = Math.max(0, Math.ceil((end - new Date()) / 864e5));
+      document.getElementById('s-days').textContent = days;
+      document.getElementById('s-days-lbl').textContent = `Days to ${d.title||'Competition'}`;
+    }
+  } catch(e) {}
+}
+
+function getClusterAvgs(tests) {
+  const map = {};
+  tests.forEach(t => {
+    if (!t.cluster) return;
+    if (!map[t.cluster]) map[t.cluster] = {sum:0,cnt:0};
+    map[t.cluster].sum += t.score||0;
+    map[t.cluster].cnt++;
+  });
+  return Object.entries(map).map(([n,v]) => ({n, p: Math.round(v.sum/v.cnt)}));
+}
+
+function renderClusterBars(containerId, data) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!data.length) { el.innerHTML='<div class="f12 cm">No test data yet.</div>'; return; }
+  el.innerHTML = data.map(c=>`
+    <div class="pr">
+      <div class="pr-l">${c.n}</div>
+      <div class="pr-t"><div class="pr-f" style="width:${c.p}%"></div></div>
+      <div class="pr-p">${c.p}%</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  TESTS
+// ══════════════════════════════════════════════
+async function logTest(fromModal=false) {
+  const prefix = fromModal ? 'mlt' : 'lt';
+  const name = document.getElementById(prefix+'-name').value.trim();
+  const cluster = document.getElementById(prefix+'-cluster').value;
+  const score = parseInt(document.getElementById(prefix+'-score').value);
+  const missed = parseInt(document.getElementById(prefix+'-missed').value||'0');
+  const notes = document.getElementById(prefix+'-notes')?.value||'';
+  if (!name||!cluster||isNaN(score)) return toast('Fill in test name, cluster, and score.');
+  const pts = score===100?50:score>=90?40:score>=80?30:score>=70?20:10;
+  try {
+    await db.collection('users').doc(CU.uid).collection('tests').add({
+      name, cluster, score, missed, notes,
+      date: firebase.firestore.FieldValue.serverTimestamp(),
+      compPoints: pts
+    });
+    // Update user avg and points
+    const newTests = CU_TESTS.length+1;
+    const newAvg = Math.round((CU_TESTS.reduce((s,t)=>s+(t.score||0),0)+score)/newTests);
+    const newPts = (CU.compPoints||0) + pts;
+    await db.collection('users').doc(CU.uid).update({ avgScore: newAvg, testsCount: newTests, compPoints: newPts });
+    CU.avgScore = newAvg; CU.testsCount = newTests; CU.compPoints = newPts;
+    await loadUserData();
+    loadStudentDashboard();
+    if (fromModal) cm('m-logtest');
+    toast(`Test logged! ${score}% → ${pts} competition points ✓`);
+    // Clear form
+    ['name','cluster','score','missed','notes'].forEach(f => {
+      const el = document.getElementById(prefix+'-'+f); if(el) el.value='';
+    });
+  } catch(e) { toast('Error: '+e.message); }
+}
+function logTestModal() { logTest(true); }
+
+function renderRecentTests() {
+  const tbody = document.getElementById('s-recent-tests');
+  if (!CU_TESTS.length) { tbody.innerHTML='<tr><td colspan="3" class="cm f12">No tests logged yet.</td></tr>'; return; }
+  tbody.innerHTML = CU_TESTS.slice(0,5).map(t=>`
+    <tr>
+      <td class="fw6" style="color:var(--txb)">${t.name||'—'}</td>
+      <td><span class="b ${t.score>=85?'b-gr':'b-r'}">${t.score||0}%</span></td>
+      <td class="cm">${fmtDateShort(t.date)}</td>
+    </tr>`).join('');
+}
+
+function renderTestHistory() {
+  const el = document.getElementById('test-history-list');
+  document.getElementById('test-count-badge').textContent = CU_TESTS.length+' tests';
+  if (!CU_TESTS.length) { el.innerHTML='<div class="f12 cm">No tests logged yet.</div>'; return; }
+  el.innerHTML = CU_TESTS.map(t=>`
+    <div class="test-entry">
+      <div class="test-entry-h">
+        <div class="test-entry-name">${t.name}</div>
+        <span class="b ${t.score>=85?'b-gr':t.score>=70?'b-b':'b-r'}">${t.score}%</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap" class="f11 cm">
+        <span class="b b-b">${t.cluster}</span>
+        ${t.missed?`<span style="color:var(--rt)">${t.missed} missed</span>`:''}
+        <span>${fmtDateShort(t.date)}</span>
+        ${t.notes?`<span class="cm">${t.notes}</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  PROGRESS
+// ══════════════════════════════════════════════
+function renderProgress() {
+  // History trend
+  const el = document.getElementById('prog-history');
+  if (!CU_TESTS.length) { el.innerHTML='<div class="f12 cm">Log tests to track progress.</div>'; return; }
+  const last5 = [...CU_TESTS].slice(0,5).reverse();
+  el.innerHTML = last5.map(t=>`
+    <div class="pr">
+      <div class="pr-l">${t.name}</div>
+      <div class="pr-t"><div class="pr-f" style="width:${t.score}%"></div></div>
+      <div class="pr-p">${t.score}%</div>
+    </div>`).join('');
+  // Trend badge
+  if (CU_TESTS.length>=2) {
+    const trend = CU_TESTS[0].score - CU_TESTS[1].score;
+    document.getElementById('prog-trend-badge').textContent = trend>=0 ? `↑ +${trend}%` : `↓ ${trend}%`;
+    document.getElementById('prog-trend-badge').className = 'b '+(trend>=0?'b-gr':'b-r');
+  }
+  // Cluster breakdown
+  renderClusterBars('prog-clusters', getClusterAvgs(CU_TESTS));
+  renderClusterBars('s-cluster-bars', getClusterAvgs(CU_TESTS));
+  // Weak topics from notes
+  const weakEl = document.getElementById('prog-weak');
+  const allNotes = CU_TESTS.filter(t=>t.notes).map(t=>t.notes).join(' ');
+  if (allNotes) {
+    weakEl.innerHTML = `<div class="f12" style="color:var(--rt);line-height:1.7">${allNotes.slice(0,300)}</div>`;
+  } else {
+    weakEl.innerHTML = '<div class="f12 cm">Add notes when logging tests to see weak areas.</div>';
+  }
+  // Full clusters in progress
+  renderClusterBars('full-clusters' in document.getElementById('prog-clusters') ? 'full-clusters' : 'prog-clusters', getClusterAvgs(CU_TESTS));
+}
+
+// ══════════════════════════════════════════════
+//  FLASHCARDS
+// ══════════════════════════════════════════════
+async function cfc(broadcast=false) {
+  const q=document.getElementById('fcq').value.trim(), a=document.getElementById('fca').value.trim(), cl=document.getElementById('fccl').value;
+  if (!q||!a) return toast('Fill in question and answer.');
+  try {
+    await db.collection('flashcards').add({ q, a, cluster:cl, uid:CU.uid, userName:CU.name, broadcast, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    await loadUserData();
+    renderAllFlashcards();
+    if (CU.isOfficer) renderOfficerFlashcards();
+    cm('m-fcc');
+    toast(broadcast ? 'Flashcard broadcast to all students! ✓' : 'Flashcard saved! ✓');
+    document.getElementById('fcq').value=''; document.getElementById('fca').value='';
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+async function shareFC() {
+  const email = document.getElementById('fse').value.trim();
+  const name = document.getElementById('fsn').value.trim();
+  if (!email||!name) return toast('Fill in email and set name.');
+  try {
+    await db.collection('flashcards').add({ q:`[Shared Set: ${name}]`, a:'See shared cards', cluster:'General', uid:CU.uid, userName:CU.name, sharedWith:[email], broadcast:false, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    cm('m-fc-share'); toast(`Sent to ${email}! ✓`);
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+function renderAllFlashcards(filter='all') {
+  const el = document.getElementById('s-all-fcs');
+  let fcs = CU_FCS;
+  if (filter==='shared') fcs = fcs.filter(f=>f.isShared||f.isBroadcast);
+  else if (filter!=='all') fcs = fcs.filter(f=>f.cluster?.includes(filter)||f.cluster?.toLowerCase().includes(filter.toLowerCase()));
+  if (!fcs.length) { el.innerHTML='<div class="f12 cm">No flashcards yet.</div>'; return; }
+  el.innerHTML = fcs.map(f=>`
+    <div class="fc" id="fc-${f.id}" onclick="flipFC('${f.id}')">
+      <div class="fc-front"><div class="fc-q">${esc(f.q)}</div></div>
+      <div class="fc-back">${esc(f.a||'')}</div>
+      <div class="fc-meta">
+        <span class="fc-cl">${f.cluster||''}</span>
+        <div style="display:flex;gap:5px;align-items:center">
+          ${f.isBroadcast?'<span class="b b-g" style="font-size:8px">Broadcast</span>':''}
+          ${f.isShared?'<span class="b b-b" style="font-size:8px">Shared</span>':''}
+          <span class="f11 cm">tap to flip</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function flipFC(id) { document.getElementById('fc-'+id)?.classList.toggle('flip'); }
+function filterFCs(f, btn) {
+  document.querySelectorAll('#s-flash .chip').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderAllFlashcards(f);
+}
+
+async function genAIFlashcards() {
+  toast('Generating AI flashcards from your missed questions...');
+  const notes = CU_TESTS.filter(t=>t.notes).map(t=>`${t.name}: ${t.notes}`).join('\n');
+  if (!notes) return toast('Add notes to your tests first (missed question topics).');
+  const prompt = `Based on these missed DECA questions: ${notes}\n\nGenerate 5 flashcards as JSON array: [{"q":"question","a":"answer","cluster":"cluster"}]. Return ONLY the JSON array.`;
+  try {
+    const res = await callClaude(prompt, '');
+    const fcs = JSON.parse(res.replace(/```json|```/g,'').trim());
+    for (const fc of fcs) {
+      await db.collection('flashcards').add({...fc, uid:CU.uid, userName:CU.name, broadcast:false, aiGenerated:true, createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    await loadUserData(); renderAllFlashcards();
+    toast(`Generated ${fcs.length} AI flashcards! ✓`);
+  } catch(e) { toast('AI generation failed. Try again.'); }
+}
+
+// ══════════════════════════════════════════════
+//  CALENDAR & TIMER
+// ══════════════════════════════════════════════
+async function addSession() {
+  const test=document.getElementById('ses-test').value.trim(), date=document.getElementById('ses-date').value, start=document.getElementById('ses-start').value, end=document.getElementById('ses-end').value;
+  if (!test||!date) return toast('Fill in test and date.');
+  try {
+    await db.collection('users').doc(CU.uid).collection('sessions').add({ test, date, start, end, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    await loadUserData(); renderCalendar(); renderUpcomingSessions(); updateTimerSelect();
+    cm('m-sess'); toast('Session added! ✓');
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+function renderCalendar() {
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  document.getElementById('cal-labels').innerHTML = days.map(d=>`<div class="cal-l">${d}</div>`).join('');
+  const firstDay = new Date(currentCalYear, currentCalMonth, 1).getDay();
+  const daysInMonth = new Date(currentCalYear, currentCalMonth+1, 0).getDate();
+  const today = new Date();
+  const sessionDates = new Set(CU_SESSIONS.map(s => s.date));
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-title').textContent = `${months[currentCalMonth]} ${currentCalYear}`;
+  let html = Array(firstDay).fill('<div class="cal-d"></div>').join('');
+  for (let i=1; i<=daysInMonth; i++) {
+    const dateStr = `${currentCalYear}-${String(currentCalMonth+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+    const isToday = today.getDate()===i && today.getMonth()===currentCalMonth && today.getFullYear()===currentCalYear;
+    const hasSess = sessionDates.has(dateStr);
+    html += `<div class="cal-d ${isToday?'tod':hasSess?'sess':''}">${i}${hasSess?'<span class="cal-dot"></span>':''}</div>`;
+  }
+  document.getElementById('cal-days').innerHTML = html;
+}
+
+function changeMonth(dir) { currentCalMonth+=dir; if(currentCalMonth>11){currentCalMonth=0;currentCalYear++;}if(currentCalMonth<0){currentCalMonth=11;currentCalYear--;} renderCalendar(); }
+
+function renderUpcomingSessions() {
+  const el = document.getElementById('upcoming-sessions');
+  const upcoming = CU_SESSIONS.filter(s=>s.date>=new Date().toISOString().slice(0,10)).slice(0,4);
+  if (!upcoming.length) { el.innerHTML='<div class="f12 cm">No upcoming sessions.</div>'; return; }
+  el.innerHTML = upcoming.map(s=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)">
+      <div><div class="f12 fw6" style="color:var(--txb)">${s.test}</div><div class="f11 cm">${s.date}${s.start?' · '+s.start:''}${s.end?'–'+s.end:''}</div></div>
+      <button class="btn" style="font-size:11px;padding:4px 9px" onclick="startTimerFor('${s.test}')">▶ Start</button>
+    </div>`).join('');
+}
+
+function updateTimerSelect() {
+  const sel = document.getElementById('timer-session-select');
+  sel.innerHTML = '<option value="">Select a session...</option>' + CU_SESSIONS.map(s=>`<option value="${s.test}">${s.test} — ${s.date}</option>`).join('');
+}
+
+function setTimerSession() {
+  const val = document.getElementById('timer-session-select').value;
+  document.getElementById('timer-test-name').textContent = val || 'No session';
+  if (val) { treset(); timerSecs = 5400; utmr(); }
+}
+
+function startTimerFor(name) { document.getElementById('timer-test-name').textContent = name; sw('s','cal',document.querySelectorAll('#pg-student .sb-item')[5]); }
+function tstart(){if(timerRunning)return;timerRunning=true;timerInterval=setInterval(()=>{if(timerSecs<=0){clearInterval(timerInterval);timerRunning=false;toast('Session complete! Review your missed questions.');return;}timerSecs--;utmr();},1000)}
+function tpause(){clearInterval(timerInterval);timerRunning=false}
+function treset(){clearInterval(timerInterval);timerRunning=false;timerSecs=5400;utmr()}
+function utmr(){const h=Math.floor(timerSecs/3600),m=Math.floor((timerSecs%3600)/60),s=timerSecs%60;document.getElementById('tmr').textContent=`${p2(h)}:${p2(m)}:${p2(s)}`}
+function p2(n){return n.toString().padStart(2,'0')}
+
+// ══════════════════════════════════════════════
+//  ROLEPLAY
+// ══════════════════════════════════════════════
+const ROLEPLAYS = [
+  {name:'Marketing Management — Product Launch Strategy', cluster:'Marketing'},
+  {name:'Marketing Management — Social Media Campaign', cluster:'Marketing'},
+  {name:'Marketing Management — Brand Development', cluster:'Marketing'},
+  {name:'Finance — Investment Portfolio Analysis', cluster:'Finance'},
+  {name:'Finance — Risk Management Strategy', cluster:'Finance'},
+  {name:'Business Admin — Operations Management', cluster:'Business Administration Core'},
+  {name:'Business Admin — Organizational Leadership', cluster:'Business Administration Core'},
+  {name:'Hospitality — Event Planning Scenario', cluster:'Hospitality & Tourism'},
+  {name:'Hospitality — Customer Experience Strategy', cluster:'Hospitality & Tourism'},
+  {name:'Entrepreneurship — Business Plan Pitch', cluster:'Entrepreneurship'},
+  {name:'Personal Finance — Investment Planning', cluster:'Personal Financial Literacy'},
+];
+
+function renderRoleplays() {
+  document.getElementById('roleplay-list').innerHTML = ROLEPLAYS.map(r=>`
+    <div class="sr" onclick="selectRoleplay('${r.name.replace(/'/g,"\\'")}','${r.cluster}')">
+      <div class="sr-av">★</div>
+      <div class="sr-i"><div class="sr-n">${r.name}</div><div class="sr-e">${r.cluster} · Tap to prep with AI</div></div>
+    </div>`).join('');
+}
+
+function selectRoleplay(name, cluster) {
+  activeRoleplay = name;
+  document.getElementById('active-roleplay-title').textContent = '📌 ' + name;
+  document.getElementById('active-roleplay-title').style.color = 'var(--gold)';
+  const log = document.getElementById('cl-role');
+  const msg = document.createElement('div'); msg.className='aim-b';
+  msg.innerHTML = `<strong>${name}</strong><br><br>Here's your prep breakdown:<br><br>
+<strong>Key Structure:</strong> Situation Analysis → Problem Identification → Recommended Solution → Justification → Implementation<br><br>
+<strong>Judge Follow-ups:</strong> Budget, timeline, how you'd measure success, competitive landscape, risk mitigation<br><br>
+<strong>Cluster-Specific Terms for ${cluster}:</strong> Use precise DECA terminology — judges reward specificity. Ask me what terms to include!<br><br>
+What aspect do you want to drill deeper on?`;
+  log.appendChild(msg); log.scrollTop=log.scrollHeight;
+  // Send to AI for full prep
+  sendRoleplayPrep(name, cluster);
+}
+
+async function sendRoleplayPrep(name, cluster) {
+  const log = document.getElementById('cl-role');
+  const loading = document.createElement('div'); loading.className='aim-b'; loading.innerHTML='<span style="opacity:.4">Generating key terminology...</span>';
+  log.appendChild(loading); log.scrollTop=log.scrollHeight;
+  const answer = await callClaude(`For this DECA roleplay: "${name}" (${cluster} cluster), give me: 1) 8-10 key terms I MUST use, each with a 1-sentence definition 2) Top 3 judge follow-up questions and how to answer them 3) One winning opening line. Be specific to DECA standards.`, KB_CONTEXT);
+  loading.innerHTML = fmtAI(answer);
+  log.scrollTop=log.scrollHeight;
+}
+
+async function makeRoleplayFlashcards() {
+  if (!activeRoleplay) return toast('Select a roleplay scenario first.');
+  toast('Generating roleplay flashcards...');
+  const prompt = `For DECA roleplay "${activeRoleplay}", generate 6 flashcards with key terminology as JSON: [{"q":"term","a":"definition","cluster":"${ROLEPLAYS.find(r=>r.name===activeRoleplay)?.cluster||'Marketing'}"}]. Return ONLY JSON array.`;
+  try {
+    const res = await callClaude(prompt, KB_CONTEXT);
+    const fcs = JSON.parse(res.replace(/```json|```/g,'').trim());
+    for (const fc of fcs) await db.collection('flashcards').add({...fc, uid:CU.uid, userName:CU.name, broadcast:false, aiGenerated:true, roleplay:activeRoleplay, createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await loadUserData(); renderAllFlashcards();
+    toast(`${fcs.length} roleplay flashcards created! ✓`);
+    sw('s','flash', document.querySelectorAll('#pg-student .sb-item')[4]);
+  } catch(e) { toast('AI generation failed.'); }
+}
+
+// ══════════════════════════════════════════════
+//  COMPETITION
+// ══════════════════════════════════════════════
+async function loadCompetition() {
+  try {
+    const doc = await db.collection('settings').doc('competition').get();
+    if (doc.exists) {
+      const d = doc.data();
+      document.getElementById('comp-title-s').textContent = d.title || 'Annual DECA Testing Competition';
+      document.getElementById('comp-desc-s').textContent = d.description || 'Compete for the top spot!';
+      document.getElementById('comp-status-s').textContent = d.status==='active'?'🟢 ACTIVE — Open Now':d.status==='upcoming'?'🟡 UPCOMING':' CLOSED';
+      document.getElementById('comp-dates-s').textContent = d.startDate && d.endDate ? `${d.startDate} — ${d.endDate}` : '';
+    }
+    // Check if already entered
+    if (CU.compEntered) {
+      document.getElementById('comp-join-btn').style.display='none';
+      document.getElementById('comp-joined-badge').style.display='inline-block';
+    }
+    document.getElementById('comp-mypts').textContent = CU.compPoints || 0;
+    renderLeaderboard();
+  } catch(e) {}
+}
+
+async function joinComp() {
+  try {
+    await db.collection('users').doc(CU.uid).update({ compEntered: true });
+    CU.compEntered = true;
+    document.getElementById('comp-join-btn').style.display='none';
+    document.getElementById('comp-joined-badge').style.display='inline-block';
+    toast('You\'ve entered the competition! 🏆');
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+async function renderLeaderboard() {
+  try {
+    const snap = await db.collection('users').where('compEntered','==',true).orderBy('compPoints','desc').limit(10).get();
+    const students = snap.docs.map(d=>({...d.data(), id:d.id}));
+    const myRank = students.findIndex(s=>s.id===CU.uid)+1;
+    if (myRank>0) { document.getElementById('comp-myrank').textContent = '#'+myRank; }
+    const rankClasses = ['gold','silver','bronze'];
+    const html = students.map((s,i)=>`
+      <div class="lb-row ${s.id===CU.uid?'card-g':''}">
+        <div class="lb-rank ${rankClasses[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+        <div class="sr-av">${s.name?.charAt(0)||'?'}</div>
+        <div style="flex:1"><div class="f12 fw6" style="color:var(--txb)">${s.name}${s.id===CU.uid?' (you)':''}</div><div class="f11 cm">${s.cluster||''}</div></div>
+        <div style="text-align:right"><div class="lb-pts">${s.compPoints||0}</div><div class="lb-pts-lbl">pts</div></div>
+      </div>`).join('');
+    document.getElementById('comp-leaderboard').innerHTML = html||'<div class="f12 cm">No entries yet.</div>';
+  } catch(e) { console.warn(e); }
+}
+
+// ══════════════════════════════════════════════
+//  TRACKER
+// ══════════════════════════════════════════════
+async function connectSheet() {
+  const url = document.getElementById('sheet-url-inp').value.trim();
+  if (!url || !url.includes('docs.google.com')) return toast('Please paste a valid Google Sheets URL.');
+  try {
+    await db.collection('users').doc(CU.uid).update({ sheetUrl: url });
+    CU.sheetUrl = url;
+    document.getElementById('sheet-url-display').textContent = url;
+    document.getElementById('sheet-status-badge').textContent = 'Connected';
+    document.getElementById('sheet-status-badge').className = 'b b-gr';
+    toast('Testing Tracker connected! ✓');
+    syncTracker();
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+async function syncTracker() {
+  if (!CU.sheetUrl) return toast('Connect your sheet first.');
+  toast('Syncing from Google Sheet...');
+  try {
+    // Convert Google Sheets URL to CSV export URL
+    const csvUrl = sheetToCsvUrl(CU.sheetUrl);
+    if (!csvUrl) return toast('Invalid Google Sheets URL. Make sure sharing is set to "Anyone with link".');
+
+    const res = await fetch(csvUrl);
+    if (!res.ok) throw new Error('Could not fetch sheet. Make sure it is shared publicly.');
+    const text = await res.text();
+    const rows = parseCSV(text);
+
+    if (!rows.length) { toast('Sheet appears empty or unreadable.'); return; }
+
+    // Try to detect columns — expected: Test Name, Q#, Topic/Source, Cluster, Score (flexible order)
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const col = (names) => { for (const n of names) { const i = headers.findIndex(h=>h.includes(n)); if(i>=0) return i; } return -1; };
+    const testCol    = col(['test','exam','name']);
+    const qCol       = col(['question','q#','q ','missed q','#']);
+    const topicCol   = col(['topic','source','concept','area']);
+    const clusterCol = col(['cluster','category','event']);
+    const scoreCol   = col(['score','%','percent','accuracy']);
+
+    const missed = [];
+    const clusterScores = {}; // {cluster: {sum, cnt}}
+
+    rows.slice(1).forEach(row => {
+      if (!row.some(c=>c.trim())) return; // skip empty rows
+      const testName  = testCol>=0  ? row[testCol]?.trim()  : '';
+      const qNum      = qCol>=0     ? row[qCol]?.trim()     : '';
+      const topic     = topicCol>=0 ? row[topicCol]?.trim() : '';
+      const cluster   = clusterCol>=0 ? row[clusterCol]?.trim() : '';
+      const scoreRaw  = scoreCol>=0 ? row[scoreCol]?.trim() : '';
+      const score     = parseFloat(scoreRaw);
+
+      // Track missed questions
+      if (qNum || topic) {
+        missed.push({ testName, qNum, topic, cluster });
+      }
+      // Track cluster scores
+      if (cluster && !isNaN(score) && score > 0) {
+        if (!clusterScores[cluster]) clusterScores[cluster] = {sum:0, cnt:0};
+        clusterScores[cluster].sum += score;
+        clusterScores[cluster].cnt++;
+      }
+    });
+
+    // Save cluster avgs to Firestore
+    const clusterAvgs = {};
+    Object.entries(clusterScores).forEach(([cl, v]) => {
+      clusterAvgs[cl] = Math.round(v.sum / v.cnt);
+    });
+    if (Object.keys(clusterAvgs).length) {
+      const detectedClusters = Object.keys(clusterAvgs);
+      await db.collection('users').doc(CU.uid).update({
+        clusterAvgs,
+        clusters: detectedClusters,
+        cluster: detectedClusters[0] || ''
+      });
+      CU.clusterAvgs = clusterAvgs;
+      CU.clusters = detectedClusters;
+      // Update sidebar to show detected clusters
+      if (document.getElementById('sb-clusters')) {
+        document.getElementById('sb-clusters').textContent = detectedClusters.join(' · ');
+      }
+    }
+
+    // Save missed questions
+    const batch = db.batch();
+    const missedRef = db.collection('users').doc(CU.uid).collection('missed_from_sheet');
+    // Clear old
+    const old = await missedRef.get();
+    old.docs.forEach(d => batch.delete(d.ref));
+    missed.slice(0,200).forEach(m => batch.set(missedRef.doc(), {...m, syncedAt: firebase.firestore.FieldValue.serverTimestamp()}));
+    await batch.commit();
+
+    // Render
+    renderTrackerData(missed, clusterAvgs);
+    // Also update cluster bars on dashboard
+    const barData = Object.entries(clusterAvgs).map(([n,p])=>({n,p}));
+    renderClusterBars('s-cluster-bars', barData);
+    renderClusterBars('prog-clusters', barData);
+    toast(`Synced! ${missed.length} missed questions, ${Object.keys(clusterAvgs).length} clusters analyzed. ✓`);
+
+    // Auto-generate AI flashcards from missed questions
+    if (missed.length > 3) {
+      const topTopics = [...new Set(missed.filter(m=>m.topic).map(m=>m.topic))].slice(0,5).join(', ');
+      if (topTopics) generateTrackerFlashcards(topTopics);
+    }
+  } catch(e) { toast('Sync error: '+e.message+' — Make sure sheet is shared as "Anyone with link".'); }
+}
+
+function sheetToCsvUrl(url) {
+  // Handle various Google Sheets URL formats
+  const match = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (!match) return null;
+  const id = match[1];
+  // Get gid if present
+  const gidMatch = url.match(/gid=([0-9]+)/);
+  const gid = gidMatch ? gidMatch[1] : '0';
+  return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
+}
+
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split('\n');
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const row = [];
+    let inQuote = false, cell = '';
+    for (let i=0; i<line.length; i++) {
+      const ch = line[i];
+      if (ch==='"') { inQuote=!inQuote; }
+      else if (ch===',' && !inQuote) { row.push(cell); cell=''; }
+      else { cell+=ch; }
+    }
+    row.push(cell);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function renderTrackerData(missed, clusterAvgs) {
+  // Cluster avgs section
+  const barData = Object.entries(clusterAvgs).map(([n,p])=>({n,p}));
+  renderClusterBars('s-cluster-bars', barData);
+
+  // Missed questions table
+  const el = document.getElementById('tracker-missed-list');
+  if (!missed.length) { el.innerHTML='<div class="f12 cm">No missed questions found. Make sure your sheet has columns for: Test Name, Question #, Topic/Source, Cluster, Score.</div>'; return; }
+
+  el.innerHTML = `
+    <div class="mb12">
+      <div class="sh-t mb8">Cluster Averages from Your Sheet</div>
+      ${barData.map(c=>`<div class="pr"><div class="pr-l">${c.n}</div><div class="pr-t"><div class="pr-f" style="width:${c.p}%"></div></div><div class="pr-p">${c.p}%</div></div>`).join('') || '<div class="f12 cm">No score data detected.</div>'}
+    </div>
+    <div class="dv"></div>
+    <div class="sh-t mb8">Missed Questions (${missed.length} found)</div>
+    <table class="tbl">
+      <thead><tr><th>Test</th><th>Q#</th><th>Topic / Source</th><th>Cluster</th><th>Action</th></tr></thead>
+      <tbody>${missed.map(m=>`
+        <tr>
+          <td class="fw6" style="color:var(--txb)">${m.testName||'—'}</td>
+          <td>${m.qNum||'—'}</td>
+          <td><span class="b b-b">${m.topic||'—'}</span></td>
+          <td class="cm">${m.cluster||'—'}</td>
+          <td><button class="btn" style="font-size:11px;padding:4px 9px" onclick="makeFCFromMissed('${esc(m.topic||m.testName)}','${esc(m.cluster)}')">+ FC</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="mt12 f11 cm">Data synced from: <a href="${CU.sheetUrl}" target="_blank" style="color:var(--bt)">${CU.sheetUrl}</a></div>`;
+
+  // Also update progress page
+  document.getElementById('prog-missed').innerHTML = missed.slice(0,10).map(m=>`
+    <tr>
+      <td class="fw6" style="color:var(--txb)">${m.testName||'—'}</td>
+      <td>${m.qNum||'—'}</td>
+      <td><span class="b b-b">${m.topic||'—'}</span></td>
+      <td><button class="btn" style="font-size:11px;padding:4px 9px" onclick="makeFCFromMissed('${esc(m.topic||m.testName)}','${esc(m.cluster)}')">+ FC</button></td>
+    </tr>`).join('');
+}
+
+async function generateTrackerFlashcards(topics) {
+  const prompt = `Generate 4 DECA flashcards for these commonly missed topics: ${topics}. Return ONLY JSON array: [{"q":"question","a":"answer","cluster":"cluster"}]`;
+  try {
+    const res = await callClaude(prompt, KB_CONTEXT);
+    const fcs = JSON.parse(res.replace(/```json|```/g,'').trim());
+    for (const fc of fcs) await db.collection('flashcards').add({...fc, uid:CU.uid, userName:CU.name, broadcast:false, aiGenerated:true, fromTracker:true, createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await loadUserData(); renderAllFlashcards();
+    toast(`AI generated ${fcs.length} flashcards from your missed questions! ✓`);
+  } catch(e) {}
+}
+
+async function makeFCFromMissed(topic, cluster) {
+  if (!topic) return;
+  const prompt = `Create 1 DECA flashcard for the topic: "${topic}" (${cluster} cluster). Return ONLY JSON: {"q":"question","a":"detailed answer","cluster":"${cluster}"}`;
+  try {
+    const res = await callClaude(prompt, KB_CONTEXT);
+    const fc = JSON.parse(res.replace(/```json|```/g,'').trim());
+    await db.collection('flashcards').add({...fc, uid:CU.uid, userName:CU.name, broadcast:false, aiGenerated:true, createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await loadUserData(); renderAllFlashcards();
+    toast('Flashcard created! ✓');
+  } catch(e) { toast('Could not generate flashcard.'); }
+}
+
+// ══════════════════════════════════════════════
+//  AI CHAT
+// ══════════════════════════════════════════════
+async function sendChat(id) {
+  const inp = document.getElementById('ci-'+id);
+  const log = document.getElementById('cl-'+id);
+  const q = inp.value.trim(); if (!q) return;
+  inp.value='';
+  const um = document.createElement('div'); um.className='aim-u'; um.textContent=q; log.appendChild(um);
+  const loading = document.createElement('div'); loading.className='aim-b'; loading.innerHTML='<span style="opacity:.4">Thinking...</span>'; log.appendChild(loading);
+  log.scrollTop=log.scrollHeight;
+  const systemCtx = id==='role' ? `Active roleplay: ${activeRoleplay}. ` : '';
+  const answer = await callClaude(q, KB_CONTEXT, systemCtx);
+  loading.innerHTML = fmtAI(answer);
+  log.scrollTop=log.scrollHeight;
+}
+
+function askPreset(q) {
+  document.getElementById('ci-ask').value = q;
+  sendChat('ask');
+}
+
+async function callClaude(userMsg, context='', extraSystem='') {
+  if (!CONFIG.anthropicKey || CONFIG.anthropicKey.includes('PASTE')) {
+    return 'AI not configured yet. Add your Anthropic API key to CONFIG in index.html.';
+  }
+  try {
+    const system = `You are ScoreMax, an elite DECA tutor for Harker School students preparing for SVCDC, SCDC, and ICDC competitions. ${extraSystem}
+You have deep knowledge of all DECA performance indicators, LAP codes, source codes, and business/marketing/finance concepts.
+${context ? 'Knowledge base context:\n'+context : ''}
+Be thorough, specific, and use **bold** for key terms. No markdown # headers.`;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':CONFIG.anthropicKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:800, system, messages:[{role:'user',content:userMsg}] })
+    });
+    const data = await res.json();
+    return data.content?.[0]?.text || 'No response.';
+  } catch(e) { return 'AI error: '+e.message; }
+}
+
+function fmtAI(t) {
+  return (t||'').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>').trim();
+}
+
+// ══════════════════════════════════════════════
+//  OFFICER DASHBOARD
+// ══════════════════════════════════════════════
+async function loadOfficerDashboard() {
+  try {
+    const snap = await db.collection('users').get();
+    const allUsers = snap.docs.map(d=>({uid:d.id,...d.data()})).filter(u=>!u.isOfficer||u.email===CU.email);
+    const students = allUsers.filter(u=>!u.isOfficer);
+    document.getElementById('o-total').textContent = students.length;
+    document.getElementById('osc').textContent = students.length;
+    document.getElementById('o-stus-count').textContent = students.length+' registered';
+    const entered = students.filter(s=>s.compEntered).length;
+    document.getElementById('o-comp-entered').textContent = entered;
+    if (students.length) {
+      const avg = Math.round(students.reduce((s,u)=>s+(u.avgScore||0),0)/students.length);
+      document.getElementById('o-avg').textContent = avg+'%';
+    }
+    renderOfficerStudents(students);
+    renderStudentsPreview(students.slice(0,4));
+    renderOfficerAnalytics(students);
+    renderAllTrackers(students);
+    renderOfficerCompLeaderboard();
+  } catch(e) { console.warn(e); }
+  renderOfficerFlashcards();
+  renderGuides();
+  renderBroadcasts();
+  loadKB();
+  loadCompSettingsForm();
+}
+
+function renderOfficerStudents(students) {
+  const el = document.getElementById('all-students-list');
+  if (!students?.length) { el.innerHTML='<div class="f12 cm">No students yet.</div>'; return; }
+  el.innerHTML = students.map(s=>`
+    <div class="sr" onclick="viewStudent('${s.uid}','${esc(s.name)}','${s.email}')">
+      <div class="sr-av">${s.name?.charAt(0)||'?'}</div>
+      <div class="sr-i"><div class="sr-n">${s.name} ${s.isOfficer?'<span class="b b-g">Officer</span>':''}</div><div class="sr-e">${s.email} · ${s.cluster||'—'}</div></div>
+      <div class="sr-s">
+        <div class="ss"><div class="ss-n">${s.avgScore||0}%</div><div class="ss-l">Avg</div></div>
+        <div class="ss"><div class="ss-n">${s.testsCount||0}</div><div class="ss-l">Tests</div></div>
+        <div class="ss"><div class="ss-n ${s.compPoints?'':'cm'}">${s.compPoints||0}</div><div class="ss-l">Pts</div></div>
+      </div>
+      <button class="btn" style="font-size:11px;padding:5px 9px;margin-left:8px">View →</button>
+    </div>`).join('');
+}
+
+function renderStudentsPreview(students) {
+  document.getElementById('o-students-preview').innerHTML = students.map(s=>`
+    <div class="sr">
+      <div class="sr-av">${s.name?.charAt(0)||'?'}</div>
+      <div class="sr-i"><div class="sr-n">${s.name}</div><div class="sr-e">${s.email} · ${s.cluster||'—'}</div></div>
+      <div class="sr-s">
+        <div class="ss"><div class="ss-n">${s.avgScore||0}%</div><div class="ss-l">Avg</div></div>
+        <div class="ss"><div class="ss-n">${s.testsCount||0}</div><div class="ss-l">Tests</div></div>
+      </div>
+    </div>`).join('') || '<div class="f12 cm">No students yet.</div>';
+}
+
+function renderOfficerAnalytics(students) {
+  // Score distribution
+  const el = document.getElementById('o-score-dist');
+  el.innerHTML = students.filter(s=>s.testsCount>0).map(s=>`
+    <div class="pr"><div class="pr-l">${s.name?.split(' ')[0]}</div><div class="pr-t"><div class="pr-f" style="width:${s.avgScore||0}%"></div></div><div class="pr-p">${s.avgScore||0}%</div></div>`).join('') || '<div class="f12 cm">No test data yet.</div>';
+  // Individual table
+  document.getElementById('o-individual').innerHTML = students.map(s=>`
+    <tr>
+      <td class="fw6" style="color:var(--txb)">${s.name}</td>
+      <td><span class="b b-b">${(s.cluster||'—').split(' ')[0]}</span></td>
+      <td>${s.testsCount||0}</td>
+      <td><span class="b ${(s.avgScore||0)>=85?'b-gr':'b-r'}">${s.avgScore||0}%</span></td>
+      <td style="color:var(--gt)">—</td>
+      <td class="cg fw7">${s.compPoints||0}</td>
+    </tr>`).join('');
+  // Cluster bars
+  const clusterMap = {};
+  students.forEach(s=>{
+    if (!s.cluster||!s.avgScore) return;
+    if (!clusterMap[s.cluster]) clusterMap[s.cluster]={sum:0,cnt:0};
+    clusterMap[s.cluster].sum+=s.avgScore; clusterMap[s.cluster].cnt++;
+  });
+  const clusterData = Object.entries(clusterMap).map(([n,v])=>({n,p:Math.round(v.sum/v.cnt)}));
+  renderClusterBars('o-cluster-bars', clusterData);
+}
+
+function renderAllTrackers(students) {
+  document.getElementById('all-trackers-list').innerHTML = students.map(s=>`
+    <div class="card mb12">
+      <div class="sh"><div class="sh-t">${s.name}</div><span class="b ${s.sheetUrl?'b-gr':'b-r'}">${s.sheetUrl?'Connected':'Not Connected'}</span></div>
+      <div class="f12 cm">${s.email} · ${s.cluster||'—'}</div>
+      ${s.sheetUrl?`<a href="${s.sheetUrl}" target="_blank" class="btn mt8" style="display:inline-block;font-size:11px;padding:4px 10px">Open Sheet →</a>`:''}
+    </div>`).join('') || '<div class="f12 cm">No trackers yet.</div>';
+}
+
+async function renderOfficerCompLeaderboard() {
+  try {
+    const snap = await db.collection('users').where('compEntered','==',true).orderBy('compPoints','desc').limit(15).get();
+    const students = snap.docs.map(d=>({id:d.id,...d.data()}));
+    document.getElementById('o-comp-entered').textContent = students.length;
+    const rankClasses=['gold','silver','bronze'];
+    document.getElementById('o-comp-leaderboard').innerHTML = students.map((s,i)=>`
+      <div class="lb-row">
+        <div class="lb-rank ${rankClasses[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+        <div class="sr-av">${s.name?.charAt(0)}</div>
+        <div style="flex:1"><div class="f12 fw6" style="color:var(--txb)">${s.name}</div><div class="f11 cm">${s.cluster}</div></div>
+        <div style="text-align:right"><div class="lb-pts">${s.compPoints||0}</div><div class="lb-pts-lbl">pts</div></div>
+      </div>`).join('') || '<div class="f12 cm">No entries yet.</div>';
+    document.getElementById('o-comp-count').textContent = students.length;
+    document.getElementById('o-comp-entrants').innerHTML = students.map(s=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)">
+        <span class="f12 fw6" style="color:var(--txb)">${s.name}</span>
+        <span class="f11 cm">${s.email}</span>
+        <span class="b b-g" style="margin-left:auto">${s.compPoints||0} pts</span>
+      </div>`).join('');
+  } catch(e) {}
+}
+
+async function saveCompSettings() {
+  const title=document.getElementById('comp-title-inp').value.trim();
+  const desc=document.getElementById('comp-desc-inp').value.trim();
+  const start=document.getElementById('comp-start-inp').value;
+  const end=document.getElementById('comp-end-inp').value;
+  const status=document.getElementById('comp-status-inp').value;
+  try {
+    await db.collection('settings').doc('competition').set({ title, description:desc, startDate:start, endDate:end, status, updatedAt:firebase.firestore.FieldValue.serverTimestamp() });
+    toast('Competition settings saved! ✓');
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+async function loadCompSettingsForm() {
+  try {
+    const doc = await db.collection('settings').doc('competition').get();
+    if (doc.exists) {
+      const d=doc.data();
+      document.getElementById('comp-title-inp').value=d.title||'';
+      document.getElementById('comp-desc-inp').value=d.description||'';
+      document.getElementById('comp-start-inp').value=d.startDate||'';
+      document.getElementById('comp-end-inp').value=d.endDate||'';
+      document.getElementById('comp-status-inp').value=d.status||'upcoming';
+    }
+  } catch(e) {}
+}
+
+async function postCompUpdate() {
+  const text=document.getElementById('comp-update-inp').value.trim();
+  if (!text) return;
+  try {
+    await db.collection('settings').doc('competition').collection('updates').add({ text, by:CU.name, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById('comp-update-inp').value='';
+    loadCompUpdates(); toast('Update posted! ✓');
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+async function loadCompUpdates() {
+  try {
+    const snap = await db.collection('settings').doc('competition').collection('updates').orderBy('createdAt','desc').limit(5).get();
+    document.getElementById('comp-updates-list').innerHTML = snap.docs.map(d=>{
+      const u=d.data(); return `<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><div class="f12" style="color:var(--tx)">${u.text}</div><div class="f11 cm mt8">by ${u.by} · ${fmtDateShort(u.createdAt)}</div></div>`;
+    }).join('') || '<div class="f12 cm">No updates yet.</div>';
+  } catch(e) {}
+}
+
+// ── AI ANALYSIS ──
+async function runAIAnalysis() {
+  toast('Running AI analysis on student data...');
+  try {
+    const snap = await db.collection('users').get();
+    const allTests = [];
+    for (const doc of snap.docs) {
+      const u = doc.data();
+      if (u.isOfficer) continue;
+      const tSnap = await db.collection('users').doc(doc.id).collection('tests').get();
+      tSnap.docs.forEach(td => allTests.push({...td.data(), studentName:u.name, studentEmail:u.email}));
+    }
+    // Build test+topic map — detect same question AND similar concepts
+    const topicMap = {}; // topic/source code → {students, tests}
+    const testMap  = {}; // testName → {students, notes}
+
+    allTests.forEach(t => {
+      if (!t.name) return;
+      // Group by test name
+      const tk = t.name;
+      if (!testMap[tk]) testMap[tk] = {students:[], notes:[], missed:[]};
+      if (!testMap[tk].students.includes(t.studentName)) testMap[tk].students.push(t.studentName);
+      if (t.notes) testMap[tk].notes.push(t.notes);
+      if (t.missed) testMap[tk].missed.push(t.missed);
+
+      // Extract source codes from notes (e.g. CM:006, EC:007, FI:077)
+      const codes = (t.notes||'').match(/[A-Z]{2,3}:[0-9]{3}/g) || [];
+      codes.forEach(code => {
+        if (!topicMap[code]) topicMap[code] = {students:[], tests:[], notes:[]};
+        if (!topicMap[code].students.includes(t.studentName)) topicMap[code].students.push(t.studentName);
+        topicMap[code].tests.push(t.name);
+        topicMap[code].notes.push(t.notes);
+      });
+    });
+
+    // Alerts from same test missed by 2+ students
+    const testAlerts = Object.entries(testMap)
+      .filter(([_,v]) => v.students.length >= 2)
+      .map(([test,v]) => ({
+        type: 'same_test', test,
+        students: v.students,
+        notes: v.notes.join('; '),
+        codes: (v.notes.join(' ').match(/[A-Z]{2,3}:[0-9]{3}/g)||[])
+      }));
+
+    // Alerts from same source code missed by 2+ students (overlapping concepts)
+    const conceptAlerts = Object.entries(topicMap)
+      .filter(([_,v]) => v.students.length >= 2)
+      .map(([code,v]) => ({
+        type: 'same_concept', code,
+        students: v.students,
+        tests: [...new Set(v.tests)],
+        notes: v.notes.join('; ')
+      }));
+
+    const totalAlerts = testAlerts.length + conceptAlerts.length;
+    document.getElementById('o-alerts-count').textContent = totalAlerts;
+
+    let html = '';
+
+    if (testAlerts.length) {
+      html += `<div class="sh-t mb8" style="color:var(--rt)">⚠ Same Test — Missed by 2+ Students</div>`;
+      html += testAlerts.map(a => `
+        <div class="alert">
+          <div style="font-size:14px">⚠</div>
+          <div class="al-b">
+            <div class="al-t">
+              <strong>${a.test}</strong> — ${a.students.length} students missed this<br>
+              Students: ${a.students.join(', ')}<br>
+              ${a.codes.length ? `Source codes: <span style="color:var(--bt)">${a.codes.join(', ')}</span>` : ''}
+              ${a.notes ? `<br><span style="opacity:.7">${a.notes.slice(0,150)}</span>` : ''}
+            </div>
+            <div class="al-acts">
+              <button class="btn-al" onclick="emailAlert('${esc(a.test)}','','${esc(a.students.join(', '))}','${esc(a.notes.slice(0,80))}','${esc(a.codes.join(', '))}')">📧 Email Alert</button>
+              <button class="btn-al" onclick="om('m-fcc')">+ Flashcard</button>
+              <button class="btn-al" onclick="om('m-bc')">📢 Broadcast</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    if (conceptAlerts.length) {
+      html += `<div class="sh-t mb8 mt12" style="color:var(--rt)">⚠ Overlapping Concepts — Same Source Code Missed by 2+ Students</div>`;
+      html += conceptAlerts.map(a => `
+        <div class="alert">
+          <div style="font-size:14px">⚠</div>
+          <div class="al-b">
+            <div class="al-t">
+              <strong>${a.code}</strong> — concept missed by ${a.students.length} students across ${a.tests.length} test(s)<br>
+              Students: ${a.students.join(', ')}<br>
+              Tests: ${a.tests.join(', ')}
+            </div>
+            <div class="al-acts">
+              <button class="btn-al" onclick="emailAlert('${esc(a.tests.join(', '))}','','${esc(a.students.join(', '))}','${esc(a.code)} overlapping concept','${esc(a.code)}')">📧 Email Alert</button>
+              <button class="btn-al" onclick="om('m-fcc')">+ Flashcard</button>
+              <button class="btn-al" onclick="om('m-bc')">📢 Broadcast</button>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    if (!html) html = '<div class="f12 cm">No patterns found yet. Students need to log tests with source code notes (e.g. CM:006, EC:007).</div>';
+
+    document.getElementById('o-alerts-preview').innerHTML = html;
+    document.getElementById('all-alerts').innerHTML = html;
+
+    // Auto-email if alerts found
+    if (totalAlerts > 0) {
+      const summary = [...testAlerts.map(a=>`${a.test} (${a.students.length} students)`), ...conceptAlerts.map(a=>`${a.code} concept (${a.students.length} students)`)].join(', ');
+      try {
+        emailjs.send(CONFIG.emailjs.serviceId, CONFIG.emailjs.alertTemplateId, {
+          to_email: CONFIG.notifyEmail,
+          test_name: 'Multiple tests',
+          question_num: totalAlerts + ' alerts found',
+          topic: summary.slice(0, 200),
+          source_code: conceptAlerts.map(a=>a.code).join(', ') || '—',
+          students_list: [...new Set(allTests.map(t=>t.studentName))].join(', '),
+          student_count: [...new Set(allTests.map(t=>t.studentName))].length,
+          subject_line: `ScoreMax: ${totalAlerts} AI Alerts — Action Needed`,
+          full_body: `${totalAlerts} alerts detected:\n${summary}`
+        });
+        toast(`✓ Summary alert emailed to ${CONFIG.notifyEmail}`);
+      } catch(e) { console.warn('Alert email failed:', e); }
+    }
+    // Weak areas
+    const allNotes = allTests.filter(t=>t.notes).map(t=>t.notes).join(', ');
+    if (allNotes) {
+      const aiRes = await callClaude(`Identify the top 3 weak topic areas from these student notes: ${allNotes.slice(0,1000)}. List them as: 1. Topic (source code) — brief explanation. Be concise.`, '');
+      document.getElementById('o-weak-areas').innerHTML = `<div class="f12" style="color:var(--rt);line-height:1.8">${fmtAI(aiRes)}</div>`;
+    }
+    toast(`Analysis complete — ${alerts.length} alerts found.`);
+  } catch(e) { toast('Analysis error: '+e.message); }
+}
+
+function emailAlert(test, qNum, students, topic, code) {
+  const subject = `ScoreMax AI Alert: Commonly Missed Question`;
+  const body = `Test: ${test}\nQuestion: ${qNum||'See notes'}\nTopic: ${topic||'—'}\nSource Code: ${code||'—'}\nMissed by (${students.split(',').length} students): ${students}`;
+  toast(`📧 Sending alert to ${CONFIG.notifyEmail}...`);
+  try {
+    emailjs.send(CONFIG.emailjs.serviceId, CONFIG.emailjs.alertTemplateId, {
+      to_email: CONFIG.notifyEmail,
+      test_name: test,
+      question_num: qNum || 'See notes',
+      topic: topic || '—',
+      source_code: code || '—',
+      students_list: students,
+      student_count: students.split(',').length,
+      subject_line: subject,
+      full_body: body
+    });
+    toast(`✓ Alert emailed to ${CONFIG.notifyEmail}`);
+  } catch(e) { toast('Email failed: '+e.message); }
+}
+
+// ── OFFICER FC ──
+async function renderOfficerFlashcards() {
+  const snap = await db.collection('flashcards').where('broadcast','==',true).get();
+  const fcs = snap.docs.map(d=>({id:d.id,...d.data()}));
+  const el = document.getElementById('o-fcs-grid');
+  if (!fcs.length) { el.innerHTML='<div class="f12 cm">No broadcast flashcards yet.</div>'; return; }
+  el.innerHTML = fcs.map(f=>`
+    <div class="fc"><div class="fc-q">${esc(f.q)}</div>
+    <div class="fc-meta"><span class="fc-cl">${f.cluster}</span><span class="b b-g" style="font-size:8px">Broadcast</span></div></div>`).join('');
+}
+
+async function genAIFlashcardsOfficer() {
+  const text = document.getElementById('all-alerts')?.textContent || '';
+  if (!text || text.includes('No commonly')) return toast('Run AI Analysis first to detect patterns.');
+  toast('Generating flashcards from alert data...');
+  const prompt = `Based on these DECA weak areas, generate 5 flashcards: ${text.slice(0,500)}. Return ONLY JSON array: [{"q":"question","a":"answer","cluster":"cluster"}]`;
+  try {
+    const res = await callClaude(prompt, KB_CONTEXT);
+    const fcs = JSON.parse(res.replace(/```json|```/g,'').trim());
+    for (const fc of fcs) await db.collection('flashcards').add({...fc, uid:CU.uid, userName:CU.name, broadcast:true, aiGenerated:true, createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    renderOfficerFlashcards(); toast(`${fcs.length} flashcards generated and broadcast! ✓`);
+  } catch(e) { toast('Generation failed.'); }
+}
+
+// ── GUIDES ──
+async function postGuide() {
+  const title=document.getElementById('gt').value.trim(), link=document.getElementById('gl').value.trim(), desc=document.getElementById('gd').value.trim(), cluster=document.getElementById('gcl').value;
+  if (!title||!link) return toast('Title and link required.');
+  try {
+    await db.collection('guides').add({ title, link, description:desc, cluster, postedBy:CU.name, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    cm('m-guide'); renderGuides(); toast('Study guide posted! ✓');
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+async function renderGuides() {
+  const el = document.getElementById('guides-list'); if (!el) return;
+  try {
+    const snap = await db.collection('guides').orderBy('createdAt','desc').limit(20).get();
+    el.innerHTML = snap.docs.map(d=>{
+      const g=d.data(); return `
+        <div class="sr">
+          <div class="sr-av">★</div>
+          <div class="sr-i"><div class="sr-n">${g.title}</div><div class="sr-e">${g.cluster} · ${g.description||''}</div></div>
+          <a href="${g.link}" target="_blank" class="btn" style="font-size:11px;padding:4px 9px">Open →</a>
+        </div>`;
+    }).join('') || '<div class="f12 cm">No guides yet.</div>';
+  } catch(e) {}
+}
+
+// ── BROADCASTS ──
+async function dobc() {
+  const t=document.getElementById('bct')?.value.trim(), b=document.getElementById('bcb')?.value.trim(), l=document.getElementById('bcl')?.value.trim();
+  if (!t) return toast('Title required.');
+  await saveBroadcast(t,b,l);
+}
+async function dobc2() {
+  const t=document.getElementById('mbct')?.value.trim(), b=document.getElementById('mbcb')?.value.trim();
+  if (!t) return toast('Title required.');
+  await saveBroadcast(t,b,''); cm('m-bc');
+}
+async function saveBroadcast(title,body,link) {
+  try {
+    await db.collection('broadcasts').add({ title, body, link, by:CU.name, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    renderBroadcasts(); toast('Broadcast sent! ✓');
+  } catch(e) { toast('Error: '+e.message); }
+}
+async function renderBroadcasts() {
+  const el = document.getElementById('bc-history'); if (!el) return;
+  try {
+    const snap = await db.collection('broadcasts').orderBy('createdAt','desc').limit(10).get();
+    el.innerHTML = snap.docs.map(d=>{
+      const b=d.data(); return `
+        <div style="padding:9px 0;border-bottom:1px solid var(--bd)">
+          <div class="f12 fw6" style="color:var(--txb)">${b.title}</div>
+          <div class="f11 cm mt8">${b.body||''}</div>
+          ${b.link?`<a href="${b.link}" target="_blank" class="f11 mt8" style="color:var(--bt)">View resource →</a>`:''}
+          <div class="f11 cm mt8">${fmtDateShort(b.createdAt)}</div>
+        </div>`;
+    }).join('') || '<div class="f12 cm">No broadcasts yet.</div>';
+  } catch(e) {}
+}
+
+// ── KNOWLEDGE BASE ──
+async function uploadKB() {
+  const title=document.getElementById('kb-title').value.trim(), cluster=document.getElementById('kb-cluster').value, content=document.getElementById('kb-content').value.trim();
+  if (!title||!content) return toast('Title and content required.');
+  try {
+    await db.collection('knowledge_base').add({ title, cluster, content, uploadedBy:CU.name, createdAt:firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById('kb-title').value=''; document.getElementById('kb-content').value='';
+    loadKB(); toast('Uploaded to AI knowledge base! ✓');
+  } catch(e) { toast('Error: '+e.message); }
+}
+
+async function loadKB() {
+  const el = document.getElementById('kb-list'); const cnt = document.getElementById('kb-count');
+  try {
+    const snap = await db.collection('knowledge_base').orderBy('createdAt','desc').get();
+    if (cnt) cnt.textContent = snap.size+' items';
+    if (el) el.innerHTML = snap.docs.map(d=>{
+      const k=d.data(); return `
+        <div style="padding:9px 0;border-bottom:1px solid var(--bd)">
+          <div class="f12 fw6" style="color:var(--txb)">${k.title}</div>
+          <div style="display:flex;gap:7px;margin-top:4px"><span class="b b-b">${k.cluster}</span><span class="f11 cm">${k.content?.length||0} chars</span></div>
+        </div>`;
+    }).join('') || '<div class="f12 cm">No materials yet.</div>';
+    // Rebuild KB context
+    KB_CONTEXT = snap.docs.map(d=>`[${d.data().title}]\n${d.data().content}`).join('\n\n---\n\n').slice(0,8000);
+  } catch(e) {}
+}
+
+// ── STUDENT DETAIL ──
+async function viewStudent(uid, name, email) {
+  document.getElementById('sd-name').textContent = name;
+  document.getElementById('sd-email').textContent = email;
+  document.getElementById('sd-content').innerHTML = '<div class="f12 cm">Loading...</div>';
+  om('m-student-detail');
+  try {
+    const uDoc = await db.collection('users').doc(uid).get();
+    const u = uDoc.data();
+    const tSnap = await db.collection('users').doc(uid).collection('tests').orderBy('date','desc').limit(10).get();
+    const tests = tSnap.docs.map(d=>d.data());
+    document.getElementById('sd-content').innerHTML = `
+      <div class="g2 mb12">
+        <div class="card card-g stat" style="padding:14px"><div class="stat-n">${u.avgScore||0}%</div><div class="stat-l">Avg Score</div></div>
+        <div class="card stat" style="padding:14px"><div class="stat-n">${u.testsCount||0}</div><div class="stat-l">Tests</div></div>
+      </div>
+      <div class="f12 cm mb8">${u.cluster||''}</div>
+      ${u.sheetUrl?`<a href="${u.sheetUrl}" target="_blank" class="btn mb12" style="display:inline-block;font-size:11px">Open Testing Tracker →</a>`:'<div class="f12 cm mb12">No tracker connected.</div>'}
+      <div class="sh-t mb8">Recent Tests</div>
+      ${tests.map(t=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd)"><div class="f12" style="color:var(--txb)">${t.name}</div><span class="b ${t.score>=85?'b-gr':'b-r'}">${t.score}%</span></div>`).join('') || '<div class="f12 cm">No tests.</div>'}`;
+  } catch(e) { document.getElementById('sd-content').innerHTML = '<div class="f12 cm">Could not load student data.</div>'; }
+}
+
+// ── SEARCH ──
+function searchStudents(v) {
+  document.querySelectorAll('#all-students-list .sr').forEach(r=>{
+    r.style.display = r.textContent.toLowerCase().includes(v.toLowerCase()) ? 'flex':'none';
+  });
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+function pg(p) {
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.getElementById('pg-'+p).classList.add('active');
+}
+function sw(pfx, sec, btn) {
+  const pid = 'pg-'+(pfx==='s'?'student':'officer');
+  document.querySelectorAll('#'+pid+' .sp').forEach(e=>e.classList.remove('on'));
+  document.getElementById(pfx+'-'+sec).classList.add('on');
+  document.querySelectorAll('#'+pid+' .sb-item').forEach(e=>e.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+}
+function om(id) { document.getElementById(id).classList.add('on'); }
+function cm(id) { document.getElementById(id).classList.remove('on'); }
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+function fmtDate(d) { return new Date(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}); }
+function fmtDateShort(d) {
+  if (!d) return '—';
+  try { const dt = d.toDate ? d.toDate() : new Date(d); return dt.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+  catch(e) { return '—'; }
+}
+function toast(msg) {
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),3500);
+}
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function daysTo(d) { return Math.max(0,Math.ceil((d-new Date())/864e5)); }
+
+// ══════════════════════════════════════════════
+//  PRACTICE QUESTIONS
+// ══════════════════════════════════════════════
+let currentQuestions = [];
+
+function quickGen(topic) {
+  document.getElementById('pq-topic').value = topic;
+  generatePracticeQuestions();
+}
+
+async function generatePracticeQuestions() {
+  const topic      = document.getElementById('pq-topic').value.trim();
+  const cluster    = document.getElementById('pq-cluster').value;
+  const count      = document.getElementById('pq-count').value;
+  const difficulty = document.getElementById('pq-difficulty').value;
+  if (!topic) return toast('Enter a topic or source code first.');
+
+  const btn = document.getElementById('pq-gen-btn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Generating...';
+
+  const diffNote = difficulty === 'easy'   ? 'Focus on terminology, definitions, and basic concepts.'
+                 : difficulty === 'medium' ? 'Focus on application, business scenarios, and decision-making.'
+                 : difficulty === 'hard'   ? 'Use complex multi-step scenarios, common traps, and subtle distinctions.'
+                 : 'Mix easy, medium, and hard questions.';
+
+  const prompt = `You are generating DECA practice test questions in the EXACT official DECA format.
+
+Topic: ${topic}
+${cluster ? 'Cluster: ' + cluster : ''}
+Number of questions: ${count}
+Difficulty: ${diffNote}
+
+${KB_CONTEXT ? 'Use this uploaded test material as reference:\n' + KB_CONTEXT.slice(0, 4000) : ''}
+
+Generate ${count} multiple choice questions in this EXACT format as a JSON array:
+[
+  {
+    "num": 1,
+    "question": "Full question text as a complete sentence or scenario",
+    "a": "First answer choice",
+    "b": "Second answer choice", 
+    "c": "Third answer choice",
+    "d": "Fourth answer choice",
+    "answer": "A",
+    "explanation": "Detailed explanation of why the correct answer is right AND why each wrong answer is wrong. Reference the source code if applicable.",
+    "source": "SOURCE CODE (e.g. EC:007 Explain the types of economic systems)"
+  }
+]
+
+Rules:
+- Questions must be in authentic DECA style — scenario-based where possible
+- All 4 answer choices must be plausible (no obviously wrong choices)
+- Explanations must teach the full concept, not just say "correct because..."
+- Include the LAP source code where relevant
+- Return ONLY the JSON array, nothing else`;
+
+  try {
+    const res = await callClaude(prompt, '');
+    const clean = res.replace(/```json|```/g, '').trim();
+    currentQuestions = JSON.parse(clean);
+    renderPracticeQuestions(topic, count);
+    // Show weak area chips from user data
+    renderWeakChips();
+  } catch(e) {
+    toast('Generation failed — try again. Error: ' + e.message);
+    console.error(e);
+  }
+  btn.disabled = false; btn.innerHTML = 'Generate Questions →';
+}
+
+function renderPracticeQuestions(topic, count) {
+  const resultsEl = document.getElementById('pq-results');
+  const listEl    = document.getElementById('pq-questions-list');
+  const titleEl   = document.getElementById('pq-results-title');
+
+  resultsEl.style.display = 'block';
+  titleEl.textContent = `${count} Questions — ${topic}`;
+  document.getElementById('pq-score-bar').style.display = 'none';
+
+  listEl.innerHTML = currentQuestions.map((q, i) => `
+    <div class="card mb12" id="pq-card-${i}">
+      <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
+        <span style="font-family:'Fraunces',serif;font-size:16px;color:var(--gold);flex-shrink:0">${q.num||i+1}.</span>
+        <div style="font-size:13px;color:var(--txb);line-height:1.65;font-weight:500">${esc(q.question)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px" id="pq-choices-${i}">
+        ${['a','b','c','d'].map(letter => `
+          <label class="pq-choice" id="pq-choice-${i}-${letter}" onclick="selectAnswer(${i},'${letter}')">
+            <span class="pq-letter">${letter.toUpperCase()}</span>
+            <span class="pq-choice-text">${esc(q[letter]||'')}</span>
+          </label>`).join('')}
+      </div>
+      <div id="pq-feedback-${i}" class="pq-feedback" style="display:none"></div>
+      ${q.source ? `<div class="mt8 f11 cm">SOURCE: ${esc(q.source)}</div>` : ''}
+    </div>`).join('');
+  
+  listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function selectAnswer(qIdx, letter) {
+  const choices = document.querySelectorAll(`#pq-choices-${qIdx} .pq-choice`);
+  choices.forEach(c => c.classList.remove('selected'));
+  document.getElementById(`pq-choice-${qIdx}-${letter}`)?.classList.add('selected');
+  currentQuestions[qIdx]._selected = letter.toUpperCase();
+}
+
+function checkAllAnswers() {
+  let correct = 0;
+  currentQuestions.forEach((q, i) => {
+    const selected = q._selected;
+    const answer   = q.answer?.toUpperCase();
+    const feedback = document.getElementById(`pq-feedback-${i}`);
+    const choices  = document.querySelectorAll(`#pq-choices-${i} .pq-choice`);
+
+    choices.forEach(c => {
+      const letter = c.querySelector('.pq-letter')?.textContent?.toLowerCase();
+      if (letter === answer?.toLowerCase()) c.classList.add('correct');
+      else if (letter === selected?.toLowerCase() && selected !== answer) c.classList.add('wrong');
+    });
+
+    if (feedback) {
+      feedback.style.display = 'block';
+      if (!selected) {
+        feedback.innerHTML = `<span style="color:var(--mt)">Not answered. Correct answer: <strong style="color:var(--gt)">${answer}</strong></span><br><span style="color:#8080a8">${esc(q.explanation||'')}</span>`;
+      } else if (selected === answer) {
+        correct++;
+        feedback.innerHTML = `<span style="color:var(--gt)">✓ Correct!</span><br><span style="color:#8080a8">${esc(q.explanation||'')}</span>`;
+      } else {
+        feedback.innerHTML = `<span style="color:var(--rt)">✗ Incorrect. Correct answer: <strong style="color:var(--gt)">${answer}</strong></span><br><span style="color:#8080a8">${esc(q.explanation||'')}</span>`;
+      }
+    }
+  });
+
+  const total = currentQuestions.length;
+  const pct   = Math.round((correct / total) * 100);
+  const scoreBar = document.getElementById('pq-score-bar');
+  scoreBar.style.display = 'block';
+  document.getElementById('pq-score').textContent = `${pct}% — ${correct}/${total} correct`;
+  document.getElementById('pq-score-detail').textContent =
+    pct === 100 ? 'Perfect score! You nailed it. 🎉' :
+    pct >= 80   ? 'Great work! Review the ones you missed.' :
+    pct >= 60   ? 'Good effort — study the explanations above.' :
+                  'Keep practicing — review the material and try again.';
+  scoreBar.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  currentQuestions.forEach((q, i) => {
+    q._selected = null;
+    document.querySelectorAll(`#pq-choices-${i} .pq-choice`).forEach(c => {
+      c.classList.remove('selected','correct','wrong');
+    });
+    const fb = document.getElementById(`pq-feedback-${i}`);
+    if (fb) fb.style.display = 'none';
+  });
+  document.getElementById('pq-score-bar').style.display = 'none';
+}
+
+async function saveAsFlashcards() {
+  if (!currentQuestions.length) return;
+  let saved = 0;
+  for (const q of currentQuestions) {
+    await db.collection('flashcards').add({
+      q: q.question,
+      a: `${q.answer}. ${q[q.answer?.toLowerCase()]||''} — ${q.explanation||''}`,
+      cluster: document.getElementById('pq-cluster').value || 'General',
+      uid: CU.uid, userName: CU.name,
+      broadcast: false, aiGenerated: true, fromPractice: true,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    saved++;
+  }
+  await loadUserData(); renderAllFlashcards();
+  toast(`${saved} questions saved as flashcards! ✓`);
+  sw('s', 'flash', document.querySelectorAll('#pg-student .sb-item')[4]);
+}
+
+function renderWeakChips() {
+  const el = document.getElementById('pq-weak-chips');
+  if (!CU_TESTS.length) { el.innerHTML = '<div class="f12 cm">Log tests first.</div>'; return; }
+  const notes = CU_TESTS.filter(t=>t.notes).map(t=>t.notes).join(' ');
+  const codes = [...new Set((notes.match(/[A-Z]{2,3}:[0-9]{3}/g)||[]))].slice(0,6);
+  if (!codes.length) { el.innerHTML = '<div class="f12 cm">Add source code notes to logged tests to see weak areas.</div>'; return; }
+  el.innerHTML = codes.map(c => `<button class="chip" onclick="quickGen('${c}')">${c}</button>`).join('');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.mov').forEach(ov=>ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('on')}));
+</script>
+</body>
+</html>
